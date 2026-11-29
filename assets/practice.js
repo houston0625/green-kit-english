@@ -25,11 +25,13 @@
   $('#homeBtn').addEventListener('click', stopSay);
   const bloomEl = $('#bloom');
   function renderBloom(pop) {
+    bloomEl.hidden = false;   /* 開始練習後才出現（開始畫面不顯示空的花朵數） */
     bloomEl.innerHTML = flowerSVG('#F9B3CC') + `<b>${score()}</b>`;
     if (pop && !GK.reduceMotion) { bloomEl.classList.remove('pop'); void bloomEl.offsetWidth; bloomEl.classList.add('pop'); }
   }
   function renderTrail() {
     const n = list.length;
+    $('#trail').hidden = !n;   /* 開始畫面還沒有題目，不留空白 */
     if (!n) { $('#trail').innerHTML = ''; return; }
     const pos = Math.min(idx, n - 1);
     /* 每一題是一個寫著題號的圓形按鈕，點了就跳到那一題；做過的題目上面長花或小芽。
@@ -60,7 +62,7 @@
       <div class="crew hopper big">${shuffle(CREW).map(k => pikImg(k)).join('')}</div>
       <p class="kicker">${esc(u.title)}</p>
       <h1>${MODE_NAME}</h1>
-      <p class="sub">一題走一顆石頭，第一次就答對會種出一朵花！<br>${esc(u.scope)}・題庫 ${total} 題。${reading ? `<br><b>${LISTEN_MODE ? '' : '課文填空會念句子給你聽。'}請把聲音打開，點角色可以再聽一次。</b>` : ''}</p>
+      <p class="sub">上面的題號可以點，隨時跳到任何一題；第一次就答對會種出一朵花！<br>${esc(u.scope)}・題庫 ${total} 題。${reading ? `<br><b>${LISTEN_MODE ? '' : '課文填空會念句子給你聽。'}請把聲音打開，點角色可以再聽一次。</b>` : ''}</p>
       ${choose ? `<p class="pick-title">選一種練習方式：</p><div class="pick">
         <button class="btn primary big" id="goBtn">${ICON.next}隨機 ${per} 題<small>每次都不一樣</small></button>
         <button class="btn sun big" id="allBtn">${ICON.book}全部 ${total} 題<small>照課本順序</small></button></div>`
