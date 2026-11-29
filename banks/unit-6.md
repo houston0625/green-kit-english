@@ -5,24 +5,26 @@
 
 ## 課文填空｜May I Take Your Order?
 - 頁碼：課本 p.31～32 課文
-- 提示：答案要和課文一模一樣，注意大小寫和拼字。
+- 提示：空格都是課本 Vocabulary 的單字，答案要和課文一模一樣，注意大小寫和拼字。
+
+<!-- 只挖課本 Vocabulary 的單字（café、order、waffle、piece、slice、cup、can、glass、bowl、bottle），
+     另外「Anything else?」必考（課本單字區有寫）。
+     下面三句沒有 Vocabulary 單字，所以不出題：
+     Let's enjoy this Sunday afternoon! / Sure. / How about you, little boy? -->
 
 | 題型 | 題目 | 答案 | 其他選項 | 提示（可不填） | 來源 |
 |---|---|---|---|---|---|
-| 填空 | Dad: Let's ___ this Sunday ___! | enjoy / afternoon | | | 原題 |
-| 填空 | Mom: We can ___ to a ___ and ___ afternoon tea there. | go / café / have | | | 原題 |
-| 填空 | Ann and her ___ ___ to a ___ café that afternoon. | family / went / nice | | went 是 go 的過去式。 | 原題 |
-| 填空 | Waiter: ___ I ___ your ___? | May / take / order | | 這一句就是這一課的課名。句子開頭要大寫。 | 原題 |
-| 填空 | Mom: Yes. ___ I ___ a ___ of cheese cake and a ___ of coffee? | May / have / piece / cup | | 媽媽點餐說 May I have…；蛋糕是一「塊」piece，咖啡是一「杯」cup。 | 原題 |
-| 填空 | Waiter: ___.（好的。S 開頭） | Sure | | 服務生說「好的」，S 開頭，要大寫。 | 原題 |
+| 填空 | Mom: We can go to a ___ and have afternoon tea there. | café | | café（咖啡館），e 上面有一撇。 | 原題 |
+| 填空 | Ann and her family went to a nice ___ that afternoon. | café | | café（咖啡館），e 上面有一撇。 | 原題 |
+| 填空 | Waiter: May I take your ___? | order | | order 是「點餐」。這一句就是這一課的課名。 | 原題 |
+| 填空 | Mom: Yes. May I have a ___ of cheese cake and a ___ of coffee? | piece / cup | | 蛋糕是一「塊」piece，咖啡是一「杯」cup。 | 原題 |
 | 填空 | Waiter: ___ ___?（還需要其他東西嗎？） | Anything / else | | Anything 的 A 要大寫，而且有 h：A-n-y-t-h-i-n-g。 | 原題 |
-| 填空 | Dad: Yes. ___ I ___ a ___ of ham pizza and a ___ of beer, please? | May / have / slice / can | | 爸爸點餐說 May I have…；披薩是一「片」slice，啤酒是一「罐」can。 | 原題 |
-| 填空 | Then, the ___ also ___ the ___ from Ann and Tina. | waiter / took / orders | | took 是 take 的過去式；兩個人的點餐，orders 要加 s。 | 原題 |
-| 填空 | Ann ___ a ___ and a ___ of orange juice. | ordered / waffle / glass | | ordered 是過去式；柳橙汁是一「杯」glass（玻璃杯）。 | 原題 |
-| 填空 | Tina ___ ___ a ___ of pizza and a ___ of Coke. | asked / for / slice / bottle | | asked for 是「點了、要了」；可樂是一「瓶」bottle。 | 原題 |
-| 填空 | Waiter: ___ ___ you, little boy?（那你呢，小男孩？） | How / about | | 課文是 How about you。句子開頭要大寫。 | 原題 |
-| 填空 | Toby: ___ I ___ a ___ of beef noodles and a ___ of bubble tea? | Can / have / bowl / glass | | Toby 說的是 Can I have…；牛肉麵是一「碗」bowl，珍珠奶茶是一「杯」glass。 | 原題 |
-| 填空 | Mom: Toby, they ___ have ___ noodles ___ bubble tea in the ___! | don't / any / or / café | | don't have any A or B：沒有 A，也沒有 B。 | 原題 |
+| 填空 | Dad: Yes. May I have a ___ of ham pizza and a ___ of beer, please? | slice / can | | 披薩是一「片」slice，啤酒是一「罐」can。 | 原題 |
+| 填空 | Then, the waiter also took the ___ from Ann and Tina. | orders | | 兩個人的點餐，order 要加 s：orders。 | 原題 |
+| 填空 | Ann ordered a ___ and a ___ of orange juice. | waffle / glass | | 格子鬆餅是 waffle（兩個 f）；柳橙汁是一「杯」glass（玻璃杯）。 | 原題 |
+| 填空 | Tina asked for a ___ of pizza and a ___ of Coke. | slice / bottle | | 披薩是一「片」slice；可樂是一「瓶」bottle。 | 原題 |
+| 填空 | Toby: Can I have a ___ of beef noodles and a ___ of bubble tea? | bowl / glass | | 牛肉麵是一「碗」bowl，珍珠奶茶是一「杯」glass。 | 原題 |
+| 填空 | Mom: Toby, they don't have any noodles or bubble tea in the ___! | café | | café（咖啡館），e 上面有一撇。 | 原題 |
 
 ## 單字｜Vocabulary
 - 頁碼：課本 p.31～32 Vocabulary
