@@ -1,12 +1,12 @@
 /* GreenKit English：共用程式（讀題庫 .md、隨機出題、作答、朗讀、音效）。
    題庫在 banks/unit-N.md，寫法見 banks/README.md。首頁 index.html 和練習頁 practice.html 都載入這個檔。 */
 const GK = (() => {
-  const VER = '1.2.2', DATE = '2026-10-18';
+  const VER = '1.3.0', DATE = '2026-11-29';
   const PER_ROUND = 15;
-  const UNITS = [1, 2, 3];
+  const UNITS = [1, 2, 3, 6];
   const CREW = ['yellow', 'red', 'blue', 'purple', 'white', 'rock', 'wing', 'ice'];
   const LISTEN = { '聽單字': '聽一聽，是哪一個單字？', '聽句子': '聽一聽，你聽到哪一句？', '聽意思': '聽一聽，這句話是什麼意思？', '聽數字': '聽一聽，是多少？', '聽問答': '聽問題，選出最好的回答。' };
-  const TYPES = ['選擇', '挑正確', '重組', '拼字', '是非', ...Object.keys(LISTEN)];
+  const TYPES = ['選擇', '挑正確', '重組', '拼字', '是非', '填空', '寫單字', ...Object.keys(LISTEN)];
 
   const $ = s => document.querySelector(s);
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,7 +16,7 @@ const GK = (() => {
 
   /* ---------- 讀題庫 ---------- */
   function parse(md) {
-    const unit = { title: '', scope: '', sections: [] };
+    const unit = { title: '', scope: '', perRound: PER_ROUND, allowAll: false, sections: [] };
     let sec = null, inComment = false;
     for (const raw of md.split(/\r?\n/)) {
       const line = raw.trim();
@@ -24,6 +24,8 @@ const GK = (() => {
       if (line.startsWith('<!--')) { if (!line.includes('-->')) inComment = true; continue; }
       if (/^# /.test(line)) { unit.title = line.slice(2).trim(); continue; }
       if (/^範圍[:：]/.test(line)) { unit.scope = line.replace(/^範圍[:：]\s*/, '').split('。')[0]; continue; }
+      /* 出題：隨機 20 題／全部 → 每回 20 題，開始時可以選「全部題目」 */
+      if (/^出題[:：]/.test(line)) { const n = line.match(/(\d+)\s*題/); if (n) unit.perRound = +n[1]; unit.allowAll = line.includes('全部'); continue; }
       if (/^## /.test(line)) { sec = { name: line.slice(3).trim(), page: '', hint: '', passage: [], items: [] }; unit.sections.push(sec); continue; }
       if (!sec) continue;
       let m;
@@ -46,7 +48,7 @@ const GK = (() => {
     return parse(await r.text());
   }
   /* 從各句型平均抽題：每一輪每個句型抽一題（句型順序隨機），抽滿為止；聽力題改成依題型平均抽 */
-  function draw(unit, listen, n = PER_ROUND) {
+  function draw(unit, listen, n = unit.perRound) {
     const all = unit.sections.flatMap(s => s.items.filter(it => isListen(it) === listen));
     const keyOf = it => listen ? it.type : it.sec;
     const pools = [...new Set(all.map(keyOf))].map(k => shuffle(all.filter(it => keyOf(it) === k)));
@@ -56,6 +58,9 @@ const GK = (() => {
     }
     return shuffle(out);
   }
+
+  /* 全部題目：照題庫（課文）的順序 */
+  const drawAll = (unit, listen) => unit.sections.flatMap(s => s.items.filter(it => isListen(it) === listen));
 
   /* ---------- 聲音 ---------- */
   let soundOn = true, enVoice = null;   /* 只有英文朗讀，沒有音效 */
@@ -110,5 +115,5 @@ const GK = (() => {
   });
   function hop(el) { if (reduceMotion) return; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); }
 
-  return { VER, DATE, PER_ROUND, UNITS, CREW, PETAL, flowerSVG, sproutSVG, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, isListen, sayEn, stopSay, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
+  return { VER, DATE, PER_ROUND, UNITS, CREW, PETAL, flowerSVG, sproutSVG, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, drawAll, isListen, sayEn, stopSay, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
 })();

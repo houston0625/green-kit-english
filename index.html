@@ -7,7 +7,7 @@
 <title>GreenKit English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1.2.2">
+<link rel="stylesheet" href="assets/app.css?v=1.3.0">
 </head>
 <body>
 <header class="hero">
@@ -21,18 +21,19 @@
   <section class="card how">
     <h2>怎麼練習</h2>
     <ul>
-      <li><b>句型練習</b>：選擇、挑出正確的句子、排字卡、拼單字、對或錯。每次從題庫隨機出 15 題。</li>
+      <li><b>句型練習</b>：選擇、挑出正確的句子、排字卡、拼單字、對或錯，每次從題庫隨機出題。</li>
+      <li><b>Unit 6</b>：用鍵盤打字，練習課文填空和單字。開始時可以選「隨機 20 題」或「全部題目」。</li>
       <li><b>聽力練習</b>：平板會念英文，聽完選答案。請打開聲音。</li>
       <li>答錯第一次會給提示，告訴你翻<b>課本</b>或<b>習作</b>哪一頁；第二次會直接告訴你答案。</li>
       <li>練完會列出要再看一次的題目和頁碼，可以拿課本對照。</li>
     </ul>
-    <p class="note">給爸爸媽媽：題目整理自孩子安親班的課本和習作（Unit 1～3），題庫檔案在 <code>banks/</code> 資料夾，可以直接修改。網站不保存任何作答紀錄。</p>
+    <p class="note">給爸爸媽媽：題目整理自孩子安親班的課本和習作（Unit 1～3、Unit 6），題庫檔案在 <code>banks/</code> 資料夾，可以直接修改。網站不保存任何作答紀錄。</p>
   </section>
 </main>
 
 <footer class="foot">非官方、粉絲自製教材・僅供學習使用<span id="ver"></span></footer>
 
-<script src="assets/app.js?v=1.2.2"></script>
+<script src="assets/app.js?v=1.3.0"></script>
 <script>
 (() => {
   const { $, esc, shuffle, CREW, ICON, pikImg } = GK;
@@ -52,7 +53,7 @@
         <ul class="topics">${d.sections.filter(s => s.items.some(it => !GK.isListen(it))).map(s => `<li>${esc(s.name.replace(/^[^｜]*｜/, ''))}</li>`).join('')}</ul>
         <div class="unit-btns">
           <a class="btn primary" href="practice.html?u=${u}&m=s">${ICON.next}句型練習<small>${n(false)} 題庫</small></a>
-          <a class="btn sun" href="practice.html?u=${u}&m=l">${ICON.spk}聽力練習<small>${n(true)} 題庫</small></a>
+          ${n(true) ? `<a class="btn sun" href="practice.html?u=${u}&m=l">${ICON.spk}聽力練習<small>${n(true)} 題庫</small></a>` : ''}
         </div>`;
     }).catch(() => {
       $('#u' + u).innerHTML = `<p class="kicker">Unit ${u}</p><h2>題庫讀不到</h2><p class="scope">請用網址打開這個網站（不要直接點兩下 html 檔）。</p>`;

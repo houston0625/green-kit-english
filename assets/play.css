@@ -128,3 +128,32 @@ body.practice{background:#e4f1da}
 .ptext b{font-size:26px}
 .passage summary{font-size:18px}
 @media (max-width:640px){.ptext{font-size:20px;padding:0 14px 10px}.ptext b{font-size:21px}}
+
+/* 填空、寫單字：打字的空格 */
+.sentence.fill{line-height:2.1}
+.who{display:inline-block;font-size:.62em;font-weight:700;color:#5a3593;background:#ede3fa;border-radius:999px;padding:1px 12px;margin-right:10px;vertical-align:middle}
+.zh-hint{display:block;font-family:var(--zh);font-size:.66em;color:var(--ink-soft);line-height:1.5}
+input.gap{font:inherit;color:var(--ink);width:5.6em;max-width:100%;text-align:center;border:0;border-bottom:4px solid var(--ink);border-radius:10px 10px 0 0;background:#f3f8ee;padding:2px 6px;margin:0 4px;outline-offset:2px;-webkit-appearance:none;appearance:none}
+input.gap.wide{width:min(100%,15em);text-align:left;padding:6px 14px;margin:0}
+input.gap:focus{background:#fff8dc;border-color:var(--frost)}
+input.gap.right{border-color:var(--good);background:var(--good-soft);color:#1c6b2d;font-weight:600}
+input.gap.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.answers.typing{display:flex;justify-content:flex-start;margin-top:14px}
+.review .blank{min-width:2.6em}
+
+/* 開始畫面：選「隨機 N 題」或「全部」 */
+.pick-title{font-weight:700;font-size:19px;margin:10px 0 8px}
+.pick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.pick .btn{flex-direction:column;gap:0;min-width:210px;min-height:84px;line-height:1.3}
+.pick .btn svg{display:none}
+.pick .btn small{font-size:14px;margin:0}
+
+/* 題目超過 20 題：踏腳石縮小 */
+.trail.dense .stone{width:18px;height:13px;margin:-6px 0 0 -9px}
+.trail.dense .stone .flower{width:24px;height:24px;left:-3px;top:-20px}
+@media (max-width:640px){
+  .trail.dense .stone{width:10px;height:9px;margin:-4px 0 0 -5px}
+  .trail.dense .stone .flower{width:15px;height:15px;left:-3px;top:-13px}
+  input.gap{width:4.8em}
+  .pick .btn{min-width:0;flex:1}
+}

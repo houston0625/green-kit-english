@@ -1,9 +1,9 @@
 /* GreenKit English：練習頁（practice.html?u=單元&m=s 句型練習 / m=l 聽力練習）。
-   每回從題庫隨機抽 15 題；答錯第一次給提示和課本／習作頁碼，第二次直接看答案。
+   每回從題庫隨機抽題（題庫可以設定每回幾題、能不能選「全部題目」）；填空和寫單字用鍵盤打字；答錯第一次給提示和課本／習作頁碼，第二次直接看答案。
    畫面：上方是 15 顆踏腳石的小路（角色一題走一步，答對種花）；每題由一位角色出題，題目是它的對話框；
    答對噴花瓣、花飛進右上角的花朵數；連續答對有全員歡呼；成績是一座花園。 */
 (() => {
-  const { $, esc, shuffle, pick, sayEn, stopSay, ICON, pikImg, hop, CREW, PETAL, flowerSVG, sproutSVG, LISTEN, PER_ROUND } = GK;
+  const { $, esc, shuffle, pick, sayEn, stopSay, ICON, pikImg, hop, CREW, PETAL, flowerSVG, sproutSVG, LISTEN } = GK;
   const P = new URLSearchParams(location.search);
   const U = GK.UNITS.includes(+P.get('u')) ? +P.get('u') : 1;
   const LISTEN_MODE = P.get('m') === 'l';
@@ -12,7 +12,7 @@
   const BADGE = ['#FFD43B', '#3F86E6', '#8A5CC9', '#F9A8CB'];
   const main = $('#main');
   let unit = null, list = [], idx = 0, score = 0, review = [], marks = [], streak = 0, hosts = [], walker = 'wing';
-  let it = null, tries = 0, finished = false;
+  let it = null, tries = 0, finished = false, allMode = false;
 
   /* ---------- 頂列：聲音、花朵數、小路 ---------- */
   const sndBtn = $('#soundBtn');
@@ -30,6 +30,7 @@
     const n = list.length;
     if (!n) { $('#trail').innerHTML = ''; return; }
     const pos = Math.min(idx, n - 1);
+    $('#trail').classList.toggle('dense', n > 20);
     $('#trail').innerHTML = `<div class="path"></div>${list.map((_, i) => {
       const m = marks[i];
       return `<span class="stone ${i === idx ? 'cur' : ''} ${m ? 'done' : ''}" style="left:${(i + .5) / n * 100}%">${m ? (m === 'sprout' ? sproutSVG() : flowerSVG(m)) : ''}</span>`;
@@ -44,20 +45,27 @@
     $('#unitName').textContent = u.title;
     $('#modeName').textContent = MODE_NAME;
     const total = u.sections.reduce((s, x) => s + x.items.filter(i => GK.isListen(i) === LISTEN_MODE).length, 0);
+    const per = Math.min(u.perRound, total), choose = u.allowAll && total > per;
     main.innerHTML = `<section class="card start">
       <div class="crew hopper big">${shuffle(CREW).map(k => pikImg(k)).join('')}</div>
       <p class="kicker">${esc(u.title)}</p>
       <h1>${MODE_NAME}</h1>
-      <p class="sub">走完 ${Math.min(PER_ROUND, total)} 顆石頭，第一次就答對會種出一朵花！<br>${esc(u.scope)}・題庫 ${total} 題，每次都不一樣。${LISTEN_MODE ? '<br><b>請把聲音打開，點角色可以再聽一次。</b>' : ''}</p>
-      <button class="btn primary big" id="goBtn">${ICON.next}出發！</button>
+      <p class="sub">一題走一顆石頭，第一次就答對會種出一朵花！<br>${esc(u.scope)}・題庫 ${total} 題。${LISTEN_MODE ? '<br><b>請把聲音打開，點角色可以再聽一次。</b>' : ''}</p>
+      ${choose ? `<p class="pick-title">選一種練習方式：</p><div class="pick">
+        <button class="btn primary big" id="goBtn">${ICON.next}隨機 ${per} 題<small>每次都不一樣</small></button>
+        <button class="btn sun big" id="allBtn">${ICON.book}全部 ${total} 題<small>照課本順序</small></button></div>`
+      : `<button class="btn primary big" id="goBtn">${ICON.next}出發！</button>`}
     </section>`;
-    $('#goBtn').onclick = () => { if (LISTEN_MODE && !GK.soundOn) { GK.setSound(true); renderSound(); } newRound(); };
+    const go = all => { if (LISTEN_MODE && !GK.soundOn) { GK.setSound(true); renderSound(); } newRound(all); };
+    $('#goBtn').onclick = () => go(false);
+    if (choose) $('#allBtn').onclick = () => go(true);
   }).catch(() => {
     main.innerHTML = `<section class="card start"><h1>題庫讀不到</h1><p class="sub">請用網址打開這個網站（不要直接點兩下 html 檔），或稍後再試一次。</p><a class="btn" href="index.html">${ICON.home}回首頁</a></section>`;
   });
 
-  function newRound() {
-    list = GK.draw(unit, LISTEN_MODE); idx = 0; score = 0; review = []; marks = []; streak = 0;
+  function newRound(all = allMode) {
+    allMode = all;
+    list = all ? GK.drawAll(unit, LISTEN_MODE) : GK.draw(unit, LISTEN_MODE); idx = 0; score = 0; review = []; marks = []; streak = 0;
     walker = pick(CREW);
     hosts = [];
     while (hosts.length < list.length) hosts.push(...shuffle(HOSTS));
@@ -67,7 +75,7 @@
 
   /* ---------- 題目 ---------- */
   const fillBlank = (q, a) => q.replace('___', a);
-  const fullSentence = item => item.type === '選擇' && item.q.includes('___') ? fillBlank(item.q, item.a) : item.type === '重組' ? item.a.split(' / ').join(' ') : item.type === '是非' ? item.q : item.a;
+  const fullSentence = item => item.type === '選擇' && item.q.includes('___') ? fillBlank(item.q, item.a) : item.type === '是非' ? item.q : answerText(item);
   /* Q: … A: … 分兩行；___ 變成空格 */
   function qHTML(q, ans) {
     const blank = ans != null ? `<span class="blank filled">${esc(ans)}</span>` : '<span class="blank">&nbsp;</span>';
@@ -76,6 +84,16 @@
     if (parts.length === 2 && /^Q:\s/.test(parts[0])) return `<span class="qa"><b>Q:</b> ${one(parts[0].slice(2).trim())}</span><span class="qa"><b>A:</b> ${one(parts[1].slice(2).trim())}</span>`;
     return one(q);
   }
+  /* 填空：題目可以有說話的人（Dad: …）和最後的中文提示（…）；每個 ___ 是一個打字的空格 */
+  const fillParts = q => { const m = q.match(/^([A-Z][A-Za-z]*):\s+(.*)$/); const body = m ? m[2] : q; const z = body.match(/^(.*?)\s*(（[^）]*）)\s*$/); return { who: m ? m[1] : '', text: z ? z[1] : body, zh: z ? z[2] : '' }; };
+  const GAP = '<input class="gap" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="空格">';
+  function fillHTML(q, input) {
+    const p = fillParts(q);
+    return `${p.who ? `<span class="who">${esc(p.who)}</span>` : ''}${esc(p.text).split('___').join(input ? GAP : '<span class="blank">&nbsp;</span>')}${p.zh ? `<span class="zh-hint">${esc(p.zh)}</span>` : ''}`;
+  }
+  const fillFull = item => { const a = item.a.split(' / '); let k = 0; return fillParts(item.q).text.replace(/___/g, () => a[k++] || ''); };
+  const answerText = item => item.type === '重組' ? item.a.split(' / ').join(' ') : item.type === '填空' ? fillFull(item) : item.a;
+  const typed = item => item.type === '填空' || item.type === '寫單字';
   const passageHTML = sec => sec.passage.filter(l => l.trim()).map(l => `<p>${esc(l).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('');
   const pagePill = (sec, self) => sec.page ? `<span class="page-pill">${ICON.book}${self ? '相關內容在' : '翻到'} ${esc(sec.page)}</span>` : '';
   /* 自編題：課本和習作上沒有這一題，是額外練習 */
@@ -109,6 +127,12 @@
     } else if (it.type === '是非') {
       prompt = '這句話對不對？';
       body = `<p class="sentence">${esc(it.q)}</p>`;
+    } else if (it.type === '填空') {
+      prompt = '照課文，在空格打上正確的英文';
+      body = `<p class="sentence fill" id="fill">${fillHTML(it.q, true)}</p>`;
+    } else if (it.type === '寫單字') {
+      prompt = '打出課本上的英文';
+      body = `<p class="zh big">${esc(it.q)}</p><p class="sentence fill" id="fill">${GAP.replace('class="gap"', 'class="gap wide"')}</p>`;
     }
     const passage = sec.passage.length ? `<details class="passage" open><summary>${ICON.book}看文章</summary><div class="ptext">${passageHTML(sec)}</div></details>` : '';
     main.innerHTML = `<section class="scene-q" style="--hc:${GK.PETAL[host]}">
@@ -136,6 +160,7 @@
       else if (a === 'say') speak(it.type === '拼字' ? it.a : b.dataset.t);
     });
     if (it.type === '重組' || it.type === '拼字') tiles();
+    else if (typed(it)) typing();
     else options();
     if (lis) setTimeout(() => speak(it.q), 650);
   }
@@ -211,6 +236,48 @@
     }
   }
 
+  /* ---------- 填空、寫單字：用鍵盤打字 ---------- */
+  const norm = v => v.trim().replace(/\s+/g, ' ').replace(/[‘’`´]/g, "'");
+  const plain = v => v.normalize('NFD').replace(/[̀-ͯ]/g, '');   /* café 寫成 cafe 也算對 */
+  function typing() {
+    const box = $('#answers'), wrap = $('#fill');
+    const target = it.type === '填空' ? it.a.split(' / ') : [it.a];
+    const inputs = [...wrap.querySelectorAll('input.gap')];
+    box.className = 'answers typing';
+    box.innerHTML = `<button class="btn primary big" id="checkBtn">對答案</button>`;
+    inputs.forEach((inp, k) => {
+      inp.addEventListener('input', () => inp.classList.remove('wrong'));
+      inp.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const next = inputs.find((x, j) => j > k && !x.value.trim()) || inputs.find(x => !x.value.trim());
+        if (next) next.focus(); else check();
+      });
+    });
+    try { inputs[0].focus({ preventScroll: true }); } catch (e) {}
+    $('#checkBtn').onclick = check;
+    function lock() { inputs.forEach((inp, k) => { inp.value = target[k]; inp.readOnly = true; inp.classList.remove('wrong'); inp.classList.add('right'); }); box.innerHTML = ''; }
+    function check() {
+      if (finished) return;
+      const empty = inputs.find(x => !x.value.trim());
+      if (empty) { empty.focus(); fb('red', '<b>還有空格沒有寫喔！</b>'); return; }
+      const vals = inputs.map(x => norm(x.value));
+      const ok = vals.map((v, k) => v === target[k] || plain(v) === plain(target[k]));
+      inputs.forEach((inp, k) => { inp.classList.toggle('right', ok[k]); inp.classList.toggle('wrong', !ok[k]); });
+      if (ok.every(Boolean)) {
+        const accent = vals.some((v, k) => v !== target[k]);
+        lock(); right(wrap);
+        if (accent) $('#fb').querySelector('.bubble b').insertAdjacentHTML('afterend', '<span>課本寫的是 café，e 上面有一撇喔！</span>');
+        return;
+      }
+      tries++; shake(wrap);
+      if (tries >= 2) { reveal(lock); return; }
+      const caseOnly = vals.some((v, k) => !ok[k] && plain(v).toLowerCase() === plain(target[k]).toLowerCase());
+      hint(caseOnly ? '紅色的空格字母都對了，檢查一下大小寫。' : '紅色的空格再檢查一次拼字。');
+      (inputs.find((x, k) => !ok[k]) || inputs[0]).focus();
+    }
+  }
+
   /* ---------- 特效 ---------- */
   function shake(el) { if (GK.reduceMotion) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
   function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
@@ -277,13 +344,13 @@
     }
     afterAnswer();
   }
-  function hint() {
+  function hint(extra) {
     streak = 0;
-    fb('red', `<b>再想一想！</b><span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
+    fb('red', `<b>再想一想！</b>${extra ? `<span>${esc(extra)}</span>` : ''}<span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
   }
   function reveal(mark) {
     streak = 0; review.push(it); marks[idx] = 'sprout'; mark();
-    fb('red', `<b>正確答案是：${esc(it.type === '重組' ? it.a.split(' / ').join(' ') : it.a)}</b><span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
+    fb('red', `<b>正確答案是：${esc(answerText(it))}</b><span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
     afterAnswer();
   }
 
@@ -295,6 +362,8 @@
     const msg = score === n ? '全部第一次就答對，花園開滿了花！' : pct >= .8 ? '花園好漂亮！把下面的題目再看一次，就能開滿花！' : pct >= .6 ? '不錯喔！翻翻課本，再練一次會開更多花！' : '小芽也會長大！照下面的頁碼翻課本看一看，再練一次！';
     const pages = [...new Set(review.map(x => x.sec.page).filter(Boolean))];
     const other = LISTEN_MODE ? 's' : 'l';
+    const count = l => unit.sections.reduce((s, x) => s + x.items.filter(i => GK.isListen(i) === l).length, 0);
+    const total = count(LISTEN_MODE), hasOther = count(!LISTEN_MODE) > 0;
     main.innerHTML = `<section class="card result">
       <div class="garden">
         <div class="crew hopper">${shuffle(CREW).map(k => pikImg(k, 'jump')).join('')}</div>
@@ -305,15 +374,17 @@
       <p class="sub">${msg}</p>
       ${pages.length ? `<div class="go-pages"><b>回去翻一翻：</b>${pages.map(p => `<span class="page-pill">${ICON.book}${esc(p)}</span>`).join('')}</div>` : ''}
       ${review.length ? `<h2>要再看一次的題目</h2><ol class="review">${review.map(x => `<li><span class="sec-tag">${esc(x.sec.name)}</span>${x.self ? SELF_TAG : ''}
-        <p class="rq">${GK.isListen(x) ? '聽到：' + esc(x.q) : x.type === '重組' || x.type === '拼字' ? esc(x.q || '') : qHTML(x.q)}</p>
-        <p class="ra">正確答案：<b>${esc(x.type === '重組' ? x.a.split(' / ').join(' ') : x.a)}</b></p>
+        <p class="rq">${GK.isListen(x) ? '聽到：' + esc(x.q) : x.type === '重組' || x.type === '拼字' || x.type === '寫單字' ? esc(x.q || '') : x.type === '填空' ? fillHTML(x.q) : qHTML(x.q)}</p>
+        <p class="ra">正確答案：<b>${esc(answerText(x))}</b></p>
         ${x.sec.page ? `<p class="rp">${ICON.book}${esc(x.sec.page)}</p>` : ''}</li>`).join('')}</ol>` : ''}
       <div class="nav center">
-        <button class="btn primary big" id="againBtn">${ICON.again}再練一次（換新題目）</button>
-        <a class="btn" href="practice.html?u=${U}&m=${other}">${LISTEN_MODE ? '去句型練習' : '去聽力練習'}</a>
+        <button class="btn primary big" id="againBtn">${ICON.again}${allMode ? '全部題目再練一次' : '再練一次（換新題目）'}</button>
+        ${unit.allowAll ? `<button class="btn sun" id="swapBtn">${allMode ? `改練隨機 ${Math.min(unit.perRound, total)} 題` : `改練全部 ${total} 題`}</button>` : ''}
+        ${hasOther ? `<a class="btn" href="practice.html?u=${U}&m=${other}">${LISTEN_MODE ? '去句型練習' : '去聽力練習'}</a>` : ''}
         <a class="btn" href="index.html">${ICON.home}回首頁</a>
       </div>
     </section>`;
     $('#againBtn').onclick = () => { newRound(); window.scrollTo(0, 0); };
+    if ($('#swapBtn')) $('#swapBtn').onclick = () => { newRound(!allMode); window.scrollTo(0, 0); };
   }
 })();
