@@ -46,17 +46,18 @@
     $('#modeName').textContent = MODE_NAME;
     const total = u.sections.reduce((s, x) => s + x.items.filter(i => GK.isListen(i) === LISTEN_MODE).length, 0);
     const per = Math.min(u.perRound, total), choose = u.allowAll && total > per;
+    const reading = LISTEN_MODE || u.sections.some(x => x.items.some(i => i.type === '填空'));
     main.innerHTML = `<section class="card start">
       <div class="crew hopper big">${shuffle(CREW).map(k => pikImg(k)).join('')}</div>
       <p class="kicker">${esc(u.title)}</p>
       <h1>${MODE_NAME}</h1>
-      <p class="sub">一題走一顆石頭，第一次就答對會種出一朵花！<br>${esc(u.scope)}・題庫 ${total} 題。${LISTEN_MODE ? '<br><b>請把聲音打開，點角色可以再聽一次。</b>' : ''}</p>
+      <p class="sub">一題走一顆石頭，第一次就答對會種出一朵花！<br>${esc(u.scope)}・題庫 ${total} 題。${reading ? `<br><b>${LISTEN_MODE ? '' : '課文填空會念句子給你聽。'}請把聲音打開，點角色可以再聽一次。</b>` : ''}</p>
       ${choose ? `<p class="pick-title">選一種練習方式：</p><div class="pick">
         <button class="btn primary big" id="goBtn">${ICON.next}隨機 ${per} 題<small>每次都不一樣</small></button>
         <button class="btn sun big" id="allBtn">${ICON.book}全部 ${total} 題<small>照課本順序</small></button></div>`
       : `<button class="btn primary big" id="goBtn">${ICON.next}出發！</button>`}
     </section>`;
-    const go = all => { if (LISTEN_MODE && !GK.soundOn) { GK.setSound(true); renderSound(); } newRound(all); };
+    const go = all => { if (reading) { if (!GK.soundOn) { GK.setSound(true); renderSound(); } GK.unlockSpeech(); } newRound(all); };
     $('#goBtn').onclick = () => go(false);
     if (choose) $('#allBtn').onclick = () => go(true);
   }).catch(() => {
@@ -93,6 +94,7 @@
   }
   const fillFull = item => { const a = item.a.split(' / '); let k = 0; return fillParts(item.q).text.replace(/___/g, () => a[k++] || ''); };
   const answerText = item => item.type === '重組' ? item.a.split(' / ').join(' ') : item.type === '填空' ? fillFull(item) : item.a;
+  const readText = item => item.type === '填空' ? fillFull(item) : item.q;   /* 要念出來的句子：填空念完整的課文句（不念說話的人和中文提示） */
   const typed = item => item.type === '填空' || item.type === '寫單字';
   const passageHTML = sec => sec.passage.filter(l => l.trim()).map(l => `<p>${esc(l).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('');
   const pagePill = (sec, self) => sec.page ? `<span class="page-pill">${ICON.book}${self ? '相關內容在' : '翻到'} ${esc(sec.page)}</span>` : '';
@@ -108,6 +110,8 @@
     it = list[idx]; tries = 0; finished = false;
     GK.cur = it;   /* 給自動測試用 */
     const sec = it.sec, lis = GK.isListen(it), host = hosts[idx];
+    /* 課文填空會念整句給孩子聽（和上課考聽寫一樣），孩子聽完把空格打出來 */
+    const reads = lis || it.type === '填空';
     let prompt = '', body = '';
     if (lis) {
       prompt = LISTEN[it.type];
@@ -128,17 +132,17 @@
       prompt = '這句話對不對？';
       body = `<p class="sentence">${esc(it.q)}</p>`;
     } else if (it.type === '填空') {
-      prompt = '照課文，在空格打上正確的英文';
-      body = `<p class="sentence fill" id="fill">${fillHTML(it.q, true)}</p>`;
+      prompt = '仔細聽，把聽到的字打進空格';
+      body = `<div class="listen"><button class="btn primary big" data-a="play">${ICON.spk}播放</button><button class="btn" data-a="slow">${ICON.turtle}慢慢念</button></div><p class="sentence fill" id="fill">${fillHTML(it.q, true)}</p>`;
     } else if (it.type === '寫單字') {
       prompt = '打出課本上的英文';
       body = `<p class="zh big">${esc(it.q)}</p><p class="sentence fill" id="fill">${GAP.replace('class="gap"', 'class="gap wide"')}</p>`;
     }
     const passage = sec.passage.length ? `<details class="passage" open><summary>${ICON.book}看文章</summary><div class="ptext">${passageHTML(sec)}</div></details>` : '';
     main.innerHTML = `<section class="scene-q" style="--hc:${GK.PETAL[host]}">
-      <div class="host hopper ${lis ? 'speaker' : ''}" ${lis ? 'data-a="play" role="button" aria-label="再聽一次"' : ''}>
+      <div class="host hopper ${reads ? 'speaker' : ''}" ${reads ? 'data-a="play" role="button" aria-label="再聽一次"' : ''}>
         ${pikImg(host, 'enter')}
-        ${lis ? `<span class="host-hint">${ICON.spk}點我再聽</span>` : ''}
+        ${reads ? `<span class="host-hint">${ICON.spk}點我再聽</span>` : ''}
       </div>
       <div class="card q">
         <div class="qhead"><span class="tags"><span class="sec-tag">${esc(sec.name)}</span>${it.self ? SELF_TAG : ''}</span><span class="qnum">${idx + 1} / ${list.length}</span></div>
@@ -155,14 +159,14 @@
     main.querySelector('.scene-q').addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a;
-      if (a === 'play') speak(it.q);
-      else if (a === 'slow') speak(it.q, true);
+      if (a === 'play') speak(readText(it));
+      else if (a === 'slow') speak(readText(it), true);
       else if (a === 'say') speak(it.type === '拼字' ? it.a : b.dataset.t);
     });
     if (it.type === '重組' || it.type === '拼字') tiles();
     else if (typed(it)) typing();
     else options();
-    if (lis) setTimeout(() => speak(it.q), 650);
+    if (reads) setTimeout(() => speak(readText(it)), 650);
   }
   /* 念的時候出題角色會一直跳 */
   function speak(t, slow) {

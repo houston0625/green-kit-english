@@ -1,7 +1,7 @@
 /* GreenKit English：共用程式（讀題庫 .md、隨機出題、作答、朗讀、音效）。
    題庫在 banks/unit-N.md，寫法見 banks/README.md。首頁 index.html 和練習頁 practice.html 都載入這個檔。 */
 const GK = (() => {
-  const VER = '1.3.0', DATE = '2026-11-29';
+  const VER = '1.3.1', DATE = '2026-11-29';
   const PER_ROUND = 15;
   const UNITS = [1, 2, 3, 6];
   const CREW = ['yellow', 'red', 'blue', 'purple', 'white', 'rock', 'wing', 'ice'];
@@ -91,6 +91,8 @@ const GK = (() => {
     } catch (e) { return false; }
   }
   function stopSay() { try { speechSynthesis.cancel(); } catch (e) {} }
+  /* iPad 要在「點一下」的當下先講一次話，之後網頁才能自己念：開始按鈕按下去時念一個空白 */
+  function unlockSpeech() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 
   const ICON = {
     spk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
@@ -115,5 +117,5 @@ const GK = (() => {
   });
   function hop(el) { if (reduceMotion) return; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); }
 
-  return { VER, DATE, PER_ROUND, UNITS, CREW, PETAL, flowerSVG, sproutSVG, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, drawAll, isListen, sayEn, stopSay, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
+  return { VER, DATE, PER_ROUND, UNITS, CREW, PETAL, flowerSVG, sproutSVG, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, drawAll, isListen, sayEn, stopSay, unlockSpeech, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
 })();
