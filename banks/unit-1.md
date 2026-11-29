@@ -1,6 +1,7 @@
 # Unit 1 What Can I Do
 
 範圍：課本 p.1～6、習作 p.1～4。寫法說明見 [README.md](README.md)。
+出題：隨機 15 題／全部
 
 ## 句型 1｜want / need / decide + to V
 - 頁碼：課本 p.3 Grammar ①、習作 p.1 A

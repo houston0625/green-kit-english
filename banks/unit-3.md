@@ -1,6 +1,7 @@
 # Unit 3 Take a Walk with Me
 
 範圍：課本 p.13～18、習作 p.9～12。寫法說明見 [README.md](README.md)。
+出題：隨機 15 題／全部
 
 ## 句型 1｜反身代名詞：myself、yourself…
 - 頁碼：課本 p.15 Grammar（Reflexive Pronouns 表格）

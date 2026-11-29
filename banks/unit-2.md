@@ -1,6 +1,7 @@
 # Unit 2 How Much
 
 範圍：課本 p.7～12、習作 p.5～8。寫法說明見 [README.md](README.md)。
+出題：隨機 15 題／全部
 
 ## 句型 1｜How much is it? / How much does it cost?（一個東西）
 - 頁碼：課本 p.9 Grammar、習作 p.5 A
