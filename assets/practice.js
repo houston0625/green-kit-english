@@ -11,7 +11,9 @@
   const HOSTS = CREW.filter(k => k !== 'red');   /* 紅色角色負責答錯時的提示 */
   const BADGE = ['#FFD43B', '#3F86E6', '#8A5CC9', '#F9A8CB'];
   const main = $('#main');
-  let unit = null, list = [], idx = 0, score = 0, review = [], marks = [], streak = 0, hosts = [], walker = 'wing';
+  let unit = null, list = [], idx = 0, marks = [], streak = 0, hosts = [], walker = 'wing';
+  /* marks[i]：花的顏色＝第一次就答對；'sprout'＝改過才答對；'miss'＝看了答案；沒有＝還沒做。分數從 marks 算，回去重做會更新 */
+  const score = () => marks.filter(m => m && m !== 'sprout' && m !== 'miss').length;
   let it = null, tries = 0, finished = false, allMode = false;
 
   /* ---------- 頂列：聲音、花朵數、小路 ---------- */
@@ -23,7 +25,7 @@
   $('#homeBtn').addEventListener('click', stopSay);
   const bloomEl = $('#bloom');
   function renderBloom(pop) {
-    bloomEl.innerHTML = flowerSVG('#F9B3CC') + `<b>${score}</b>`;
+    bloomEl.innerHTML = flowerSVG('#F9B3CC') + `<b>${score()}</b>`;
     if (pop && !GK.reduceMotion) { bloomEl.classList.remove('pop'); void bloomEl.offsetWidth; bloomEl.classList.add('pop'); }
   }
   function renderTrail() {
@@ -33,10 +35,13 @@
     $('#trail').classList.toggle('dense', n > 20);
     $('#trail').innerHTML = `<div class="path"></div>${list.map((_, i) => {
       const m = marks[i];
-      return `<span class="stone ${i === idx ? 'cur' : ''} ${m ? 'done' : ''}" style="left:${(i + .5) / n * 100}%">${m ? (m === 'sprout' ? sproutSVG() : flowerSVG(m)) : ''}</span>`;
+      return `<button type="button" class="stone ${i === idx ? 'cur' : ''} ${m ? 'done' : ''}" data-go="${i}" style="left:${(i + .5) / n * 100}%" aria-label="第 ${i + 1} 題">${m ? (m === 'sprout' || m === 'miss' ? sproutSVG() : flowerSVG(m)) : ''}</button>`;
     }).join('')}<span class="walker" style="left:${(pos + .5) / n * 100}%">${pikImg(walker)}</span>
-      <span class="trail-text">${idx < n ? `第 ${idx + 1} / ${n} 題` : '完成！'}</span>`;
+      <span class="trail-text">${idx < n ? `第 ${idx + 1} / ${n} 題` : '完成！'}・點石頭可以跳題</span>`;
   }
+  /* 點小路上的石頭：直接跳到那一題重新練 */
+  $('#trail').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && list.length) goTo(+b.dataset.go); });
+  function goTo(i) { idx = Math.max(0, Math.min(i, list.length)); show(); window.scrollTo({ top: 0, behavior: GK.reduceMotion ? 'auto' : 'smooth' }); }
 
   /* ---------- 開始 ---------- */
   GK.loadUnit(U).then(u => {
@@ -66,7 +71,7 @@
 
   function newRound(all = allMode) {
     allMode = all;
-    list = all ? GK.drawAll(unit, LISTEN_MODE) : GK.draw(unit, LISTEN_MODE); idx = 0; score = 0; review = []; marks = []; streak = 0;
+    list = all ? GK.drawAll(unit, LISTEN_MODE) : GK.draw(unit, LISTEN_MODE); idx = 0; marks = []; streak = 0;
     walker = pick(CREW);
     hosts = [];
     while (hosts.length < list.length) hosts.push(...shuffle(HOSTS));
@@ -152,10 +157,12 @@
         ${body}
         <div class="answers" id="answers"></div>
         <div class="feedback" id="fb" hidden></div>
-        <div class="nav"><button class="btn primary big" id="nextBtn" hidden>${ICON.next}${idx + 1 < list.length ? '下一題' : '看我的花園'}</button></div>
+        ${marks[idx] ? `<p class="redo-note">這題做過了（${marks[idx] === 'sprout' || marks[idx] === 'miss' ? '上次長了小芽' : '上次種了一朵花'}），再練一次吧！</p>` : ''}
+        <div class="nav split"><button class="btn" id="prevBtn" ${idx ? '' : 'hidden'}>${ICON.prev}上一題</button><button class="btn big" id="nextBtn">${idx + 1 < list.length ? '下一題' : '看我的花園'}${ICON.next}</button></div>
       </div>
     </section>`;
-    $('#nextBtn').onclick = () => { idx++; show(); window.scrollTo({ top: 0, behavior: GK.reduceMotion ? 'auto' : 'smooth' }); };
+    $('#nextBtn').onclick = () => goTo(idx + 1);
+    $('#prevBtn').onclick = () => goTo(idx - 1);
     main.querySelector('.scene-q').addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a;
@@ -241,7 +248,8 @@
   }
 
   /* ---------- 填空、寫單字：用鍵盤打字 ---------- */
-  const norm = v => v.trim().replace(/\s+/g, ' ').replace(/[‘’`´]/g, "'");
+  /* 孩子可能把句子後面的標點也打進去（else?、café!），或 iPad 加了看不見的空白：都拿掉再比對 */
+  const norm = v => v.replace(/[\u200b-\u200d\ufeff]/g, '').trim().replace(/^[.,!?;:"“”]+|[.,!?;:"“”]+$/g, '').trim().replace(/\s+/g, ' ').replace(/[‘’`´]/g, "'");
   const plain = v => v.normalize('NFD').replace(/[̀-ͯ]/g, '');   /* café 寫成 cafe 也算對 */
   function typing() {
     const box = $('#answers'), wrap = $('#fill');
@@ -252,7 +260,7 @@
     inputs.forEach((inp, k) => {
       inp.addEventListener('input', () => inp.classList.remove('wrong'));
       inp.addEventListener('keydown', e => {
-        if (e.key !== 'Enter') return;
+        if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;   /* 中文輸入法選字時的 Enter 不算 */
         e.preventDefault();
         const next = inputs.find((x, j) => j > k && !x.value.trim()) || inputs.find(x => !x.value.trim());
         if (next) next.focus(); else check();
@@ -330,21 +338,21 @@
       $('#fb').querySelector('.bubble').insertAdjacentHTML('beforeend', `<button class="btn small" data-a="say" data-t="${esc(s)}">${ICON.spk}聽這句</button>`);
     }
     renderTrail();
-    $('#nextBtn').hidden = false; $('#nextBtn').focus({ preventScroll: true });
+    $('#nextBtn').classList.add('primary'); $('#nextBtn').focus({ preventScroll: true });
     $('#nextBtn').scrollIntoView({ block: 'nearest', behavior: GK.reduceMotion ? 'auto' : 'smooth' });
   }
   function right(el) {
     const h = hostEl(); if (h) { h.classList.remove('enter'); hop(h); }
     if (tries === 0) {
-      score++; streak++;
+      streak++;
       const col = PETAL[hosts[idx]];
       marks[idx] = col;
       burst(el); flyFlower(el, col);
       fb(hosts[idx], `<b>${pick(['答對了！', '太棒了！', '完全正確！', '好厲害！', '種出一朵花！'])}</b>`);
       if (streak >= 3 && (streak === 3 || streak % 5 === 0)) { const s = streak; setTimeout(() => cheer(s), 500); }
     } else {
-      streak = 0; marks[idx] = 'sprout'; review.push(it);
-      fb(hosts[idx], '<b>對了！改過來就學會了！</b><span>長出一棵小芽。</span>');
+      streak = 0; marks[idx] = 'sprout';
+      fb(hosts[idx], '<b>對了！改過來就學會了！</b><span>這次是改過才答對，長出一棵小芽。點上面這一題的石頭可以再練一次，第一次就答對會開花。</span>');
     }
     afterAnswer();
   }
@@ -353,7 +361,7 @@
     fb('red', `<b>再想一想！</b>${extra ? `<span>${esc(extra)}</span>` : ''}<span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
   }
   function reveal(mark) {
-    streak = 0; review.push(it); marks[idx] = 'sprout'; mark();
+    streak = 0; marks[idx] = 'miss'; mark();
     fb('red', `<b>正確答案是：${esc(answerText(it))}</b><span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
     afterAnswer();
   }
@@ -361,26 +369,28 @@
   /* ---------- 成績：我的花園 ---------- */
   function result() {
     clearTimeout(cheer.t); $("#cheer").hidden = true;
-    const n = list.length, pct = score / n;
+    const n = list.length, sc = score(), pct = sc / n;
+    const review = list.map((x, i) => ({ x, i, m: marks[i] })).filter(r => r.m === 'sprout' || r.m === 'miss' || r.m === undefined);
     const stars = pct >= .9 ? 3 : pct >= .7 ? 2 : 1;
-    const msg = score === n ? '全部第一次就答對，花園開滿了花！' : pct >= .8 ? '花園好漂亮！把下面的題目再看一次，就能開滿花！' : pct >= .6 ? '不錯喔！翻翻課本，再練一次會開更多花！' : '小芽也會長大！照下面的頁碼翻課本看一看，再練一次！';
-    const pages = [...new Set(review.map(x => x.sec.page).filter(Boolean))];
+    const msg = sc === n ? '全部第一次就答對，花園開滿了花！' : pct >= .8 ? '花園好漂亮！把下面的題目再看一次，就能開滿花！' : pct >= .6 ? '不錯喔！翻翻課本，再練一次會開更多花！' : '小芽也會長大！照下面的頁碼翻課本看一看，再練一次！';
+    const pages = [...new Set(review.map(r => r.x.sec.page).filter(Boolean))];
+    const why = m => m === 'sprout' ? '改過才答對' : m === 'miss' ? '看了答案' : '還沒做';
     const other = LISTEN_MODE ? 's' : 'l';
     const count = l => unit.sections.reduce((s, x) => s + x.items.filter(i => GK.isListen(i) === l).length, 0);
     const total = count(LISTEN_MODE), hasOther = count(!LISTEN_MODE) > 0;
     main.innerHTML = `<section class="card result">
       <div class="garden">
         <div class="crew hopper">${shuffle(CREW).map(k => pikImg(k, 'jump')).join('')}</div>
-        <div class="beds">${marks.map((m, i) => `<span class="bed" style="animation-delay:${i * 70}ms">${m === 'sprout' || !m ? sproutSVG() : flowerSVG(m)}</span>`).join('')}</div>
+        <div class="beds">${marks.map((m, i) => `<span class="bed" style="animation-delay:${i * 70}ms">${m === 'sprout' || m === 'miss' || !m ? sproutSVG() : flowerSVG(m)}</span>`).join('')}</div>
       </div>
       <p class="stars">${[0, 1, 2].map(i => `<i class="${i < stars ? 'on' : ''}">${ICON.star}</i>`).join('')}</p>
-      <h1>種出 ${score} 朵花（${score} / ${n} 題第一次就答對）</h1>
+      <h1>種出 ${sc} 朵花（${sc} / ${n} 題第一次就答對）</h1>
       <p class="sub">${msg}</p>
       ${pages.length ? `<div class="go-pages"><b>回去翻一翻：</b>${pages.map(p => `<span class="page-pill">${ICON.book}${esc(p)}</span>`).join('')}</div>` : ''}
-      ${review.length ? `<h2>要再看一次的題目</h2><ol class="review">${review.map(x => `<li><span class="sec-tag">${esc(x.sec.name)}</span>${x.self ? SELF_TAG : ''}
+      ${review.length ? `<h2>要再看一次的題目<small>（點「再練這題」直接回去練）</small></h2><ol class="review">${review.map(({ x, i, m }) => `<li value="${i + 1}"><span class="sec-tag">${esc(x.sec.name)}</span>${x.self ? SELF_TAG : ''}<span class="why ${m || 'none'}">${why(m)}</span>
         <p class="rq">${GK.isListen(x) ? '聽到：' + esc(x.q) : x.type === '重組' || x.type === '拼字' || x.type === '寫單字' ? esc(x.q || '') : x.type === '填空' ? fillHTML(x.q) : qHTML(x.q)}</p>
         <p class="ra">正確答案：<b>${esc(answerText(x))}</b></p>
-        ${x.sec.page ? `<p class="rp">${ICON.book}${esc(x.sec.page)}</p>` : ''}</li>`).join('')}</ol>` : ''}
+        ${x.sec.page ? `<p class="rp">${ICON.book}${esc(x.sec.page)}</p>` : ''}<button class="btn small" data-go="${i}">${ICON.again}再練這題</button></li>`).join('')}</ol>` : ''}
       <div class="nav center">
         <button class="btn primary big" id="againBtn">${ICON.again}${allMode ? '全部題目再練一次' : '再練一次（換新題目）'}</button>
         ${unit.allowAll ? `<button class="btn sun" id="swapBtn">${allMode ? `改練隨機 ${Math.min(unit.perRound, total)} 題` : `改練全部 ${total} 題`}</button>` : ''}
@@ -389,6 +399,7 @@
       </div>
     </section>`;
     $('#againBtn').onclick = () => { newRound(); window.scrollTo(0, 0); };
+    main.querySelector('.review')?.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goTo(+b.dataset.go); });
     if ($('#swapBtn')) $('#swapBtn').onclick = () => { newRound(!allMode); window.scrollTo(0, 0); };
   }
 })();

@@ -157,3 +157,24 @@ input.gap.wrong{border-color:var(--bad);background:var(--bad-soft)}
   input.gap{width:4.8em}
   .pick .btn{min-width:0;flex:1}
 }
+
+/* 小路的石頭可以點：跳到那一題 */
+button.stone{border:0;padding:0;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+button.stone::after{content:'';position:absolute;left:50%;top:50%;width:34px;height:44px;transform:translate(-50%,-62%)}
+button.stone:hover{box-shadow:0 0 0 3px rgba(63,156,200,.45),inset 0 -3px 0 #b8aa8f}
+button.stone:focus-visible{outline:3px solid var(--frost);outline-offset:3px}
+.trail-text{z-index:1}
+
+/* 上一題／下一題 */
+.nav.split{justify-content:space-between;align-items:center}
+.nav.split #prevBtn{min-width:120px}
+.nav.split #nextBtn{margin-left:auto;min-width:180px}
+.redo-note{margin:10px 0 0;font-size:15px;color:#6b4f00;background:#fff6d6;border-radius:10px;padding:4px 12px;display:inline-block}
+
+/* 成績：每一題的狀態，可以直接回去練 */
+.result h2 small{font-size:14px;font-weight:600;color:var(--ink-soft);margin-left:6px}
+.why{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px}
+.why.sprout{background:var(--good-soft);color:#1c6b2d}
+.why.miss{background:var(--bad-soft);color:#a8281f}
+.why.none{background:#eef1f5;color:var(--ink-soft)}
+.review .btn.small{margin-top:6px}
