@@ -32,12 +32,16 @@
     const n = list.length;
     if (!n) { $('#trail').innerHTML = ''; return; }
     const pos = Math.min(idx, n - 1);
-    $('#trail').classList.toggle('dense', n > 20);
-    $('#trail').innerHTML = `<div class="path"></div>${list.map((_, i) => {
+    /* 每一題是一個寫著題號的圓形按鈕，點了就跳到那一題；做過的題目上面長花或小芽。
+       題目多、螢幕窄時，每個按鈕至少留 40px，小路可以左右滑 */
+    const t = $('#trail');
+    t.innerHTML = `<div class="trail-scroll"><div class="trail-inner" style="min-width:${n * 40}px"><div class="path"></div>${list.map((_, i) => {
       const m = marks[i];
-      return `<button type="button" class="stone ${i === idx ? 'cur' : ''} ${m ? 'done' : ''}" data-go="${i}" style="left:${(i + .5) / n * 100}%" aria-label="第 ${i + 1} 題">${m ? (m === 'sprout' || m === 'miss' ? sproutSVG() : flowerSVG(m)) : ''}</button>`;
-    }).join('')}<span class="walker" style="left:${(pos + .5) / n * 100}%">${pikImg(walker)}</span>
-      <span class="trail-text">${idx < n ? `第 ${idx + 1} / ${n} 題` : '完成！'}・點石頭可以跳題</span>`;
+      return `<button type="button" class="qdot ${i === idx ? 'cur' : ''} ${m ? 'done ' + (m === 'sprout' || m === 'miss' ? 'sp' : 'fl') : ''}" data-go="${i}" style="left:${(i + .5) / n * 100}%" aria-label="第 ${i + 1} 題">${i + 1}${m ? `<i class="mark">${m === 'sprout' || m === 'miss' ? sproutSVG() : flowerSVG(m)}</i>` : ''}</button>`;
+    }).join('')}<span class="walker" style="left:${(pos + .5) / n * 100}%">${pikImg(walker)}</span></div></div>
+      <span class="trail-text">${idx < n ? `第 ${idx + 1} / ${n} 題` : '完成！'}</span>`;
+    const sc = t.querySelector('.trail-scroll'), cur = t.querySelector('.qdot.cur');
+    if (cur && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = cur.offsetLeft - sc.clientWidth / 2;
   }
   /* 點小路上的石頭：直接跳到那一題重新練 */
   $('#trail').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && list.length) goTo(+b.dataset.go); });
