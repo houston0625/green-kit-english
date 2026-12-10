@@ -7,7 +7,7 @@
 <title>GreenKit English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1.5.1">
+<link rel="stylesheet" href="assets/app.css?v=1.6.0">
 </head>
 <body>
 <header class="hero">
@@ -28,13 +28,13 @@
       <li>答錯第一次會給提示，告訴你翻<b>課本</b>或<b>習作</b>哪一頁；第二次會直接告訴你答案。</li>
       <li>練完會列出要再看一次的題目和頁碼，可以拿課本對照。</li>
     </ul>
-    <p class="note">給爸爸媽媽：題目整理自孩子安親班的課本和習作（Unit 1～3、Unit 6），題庫檔案在 <code>banks/</code> 資料夾，可以直接修改。網站不保存任何作答紀錄。</p>
+    <p class="note">給爸爸媽媽：題目整理自孩子安親班的課本和習作（Unit 1～3、Unit 6～7），題庫檔案在 <code>banks/</code> 資料夾，可以直接修改。網站不保存任何作答紀錄。</p>
   </section>
 </main>
 
 <footer class="foot">非官方、粉絲自製教材・僅供學習使用<span id="ver"></span></footer>
 
-<script src="assets/app.js?v=1.5.1"></script>
+<script src="assets/app.js?v=1.6.0"></script>
 <script>
 (() => {
   const { $, esc, shuffle, CREW, ICON, pikImg } = GK;
@@ -45,6 +45,10 @@
   GK.UNITS.forEach((u, i) => {
     GK.loadUnit(u).then(d => {
       const n = l => d.sections.reduce((s, x) => s + x.items.filter(it => GK.isListen(it) === l).length, 0);
+      if (u === 7) {
+        $('#u7').innerHTML = `<img class="u7-cover" src="assets/unit7/meadow.jpg" alt=""><p class="kicker">Unit 7</p><h2>${esc(d.title.replace(/^Unit 7 /, ''))}</h2><p>${esc(d.scope)}</p><div class="unit-btns"><a class="btn primary" href="practice.html?u=7&m=v">單字練習</a><a class="btn sun" href="practice.html?u=7&m=s">句型練習</a></div>`;
+        return;
+      }
       const name = d.title.replace(/^Unit\s*\d+\s*/, '');
       $('#u' + u).innerHTML = `
         <div class="unit-pik">${pikImg(CREW[(i * 3) % 8])}</div>

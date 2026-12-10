@@ -1,9 +1,9 @@
 /* GreenKit English：共用程式（讀題庫 .md、隨機出題、作答、朗讀、音效）。
    題庫在 banks/unit-N.md，寫法見 banks/README.md。首頁 index.html 和練習頁 practice.html 都載入這個檔。 */
 const GK = (() => {
-  const VER = '1.5.1', DATE = '2026-11-29';
+  const VER = '1.6.0', DATE = '2026-12-10';
   const PER_ROUND = 15;
-  const UNITS = [1, 2, 3, 6];
+  const UNITS = [1, 2, 3, 6, 7];
   const CREW = ['yellow', 'red', 'blue', 'purple', 'white', 'rock', 'wing', 'ice'];
   const LISTEN = { '聽單字': '聽一聽，是哪一個單字？', '聽句子': '聽一聽，你聽到哪一句？', '聽意思': '聽一聽，這句話是什麼意思？', '聽數字': '聽一聽，是多少？', '聽問答': '聽問題，選出最好的回答。' };
   const TYPES = ['選擇', '挑正確', '重組', '拼字', '是非', '填空', '寫單字', ...Object.keys(LISTEN)];
