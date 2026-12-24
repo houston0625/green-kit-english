@@ -1,6 +1,6 @@
 # Unit 8 Set the Table
 
-範圍：課本 p.43～44。
+範圍：課本 p.43～48。
 風格：插畫
 封面：tree
 插畫：tree, gate, flowers, meadow, sky, wind, magic, stars
@@ -9,6 +9,7 @@
 **練習方式**
 
 - **句型｜課文聽寫填空（11 題）**。朗讀完整課文句子，孩子在空格拼寫聽到的單字或片語。依課文順序出題，空格只挖課本 Vocabulary 的單字。
+- **句型｜文法、Sentences、Discussion、閱讀、Exercise**。選擇題、挑正確的句子、排字卡、對或錯，和課文聽寫填空一起放在「句型練習」，可以選「隨機 20 題」或「全部」。
 - **單字｜英文聽寫、看中文寫英文（17 個）**。兩種考法共用下面的 Vocabulary。表格的「題目」欄用於看中文寫英文，「答案」欄同時是英文聽寫的朗讀內容。
 
 <!-- 課文裡沒有 Vocabulary 單字、所以不出題的句子：It's dinner time.（併在第 2 題裡顯示）、It wasn't easy for him. -->
@@ -37,6 +38,82 @@
 | 填空 | Mom: No! The napkins ___ be next to the forks. | should | | 「應該」放在叉子旁邊。 | 原題 |
 | 填空 | It was the first time Danny ___. | set the table | | 「擺餐具」有三個字。 | 原題 |
 | 填空 | It wasn't easy for him. ___, Danny set the table, but... | Finally | | 「終於」，句子開頭要大寫。 | 原題 |
+
+## 文法｜Modal Verbs：有禮貌地請求
+- 頁碼：課本 p.45 Grammar ①
+- 提示：Can／Could／Will／Would you…? 是請別人幫忙；May I…? 是問自己可不可以做。看回答猜是哪一個字。
+
+| 題型 | 題目 | 答案 | 其他選項 | 提示（可不填） | 來源 |
+|---|---|---|---|---|---|
+| 選擇 | Q: ___ you close the door, please? A: Yes, I could. | Could | May / Should | 回答是 I could，問句也用 Could。 | 原題 |
+| 選擇 | Q: ___ you come here, please? A: Okay. | Will | May / Am | 請別人做事：Will you…, please? May 是問「我可以…嗎」。 | 原題 |
+| 選擇 | Q: ___ I come in? A: Yes, please. | May | Would / Will | 問「我可以進來嗎？」用 May I…? | 原題 |
+| 選擇 | Q: ___ you please not run here? A: Sorry. | Would | May / Should | 有禮貌地請別人「不要」做：Would you please not…? | 原題 |
+| 選擇 | could not = ___ | couldn't | can't / wouldn't | 課本 p.45 右邊的小框。 | 原題 |
+| 選擇 | will not = ___ | won't | willn't / wouldn't | will not 縮寫比較特別，是 won't。 | 原題 |
+| 選擇 | would not = ___ | wouldn't | won't / couldn't | | 原題 |
+| 選擇 | should not = ___ | shouldn't | won't / wouldn't | | 原題 |
+| 重組 | 你願意擺餐具嗎？ | Would / you / set / the table? | | 課本 p.45 Sentences 第 2 句。 | 原題 |
+
+## 文法｜Should：給建議
+- 頁碼：課本 p.45 Grammar ②
+- 提示：should 是「應該」，給別人建議時用；should 後面接原形動詞。
+
+| 題型 | 題目 | 答案 | 其他選項 | 提示（可不填） | 來源 |
+|---|---|---|---|---|---|
+| 選擇 | Q: Where ___ I go? A: You should go to Gate 21. | should | would / may | 回答是 You should…，問句也用 should。 | 原題 |
+| 選擇 | You ___ do your homework.（你應該寫功課。） | should | would / may | | 原題 |
+| 選擇 | Forks should ___ on the left. | be | are / is | should 後面接原形動詞，be 動詞的原形是 be。 | 原題 |
+| 選擇 | You ___ see a doctor.（你應該去看醫生。） | should | may / can | 中文是「應該」。 | 自編 |
+| 選擇 | It's late. You ___ go to bed.（你應該去睡覺了。） | should | may / can | 中文是「應該」。 | 自編 |
+| 重組 | 我應該把叉子放在哪裡？ | Where / should / I / put / the forks? | | 課文 p.43。 | 原題 |
+
+## 句型｜Sentences 和 Discussion：怎麼問、怎麼回答
+- 頁碼：課本 p.45 Sentences、課本 p.46 Discussion
+- 提示：用什麼字問，就用什麼字回答（Would you…? → Yes, I would.）。Discussion 是看情況選出最適合的請求。
+
+| 題型 | 題目 | 答案 | 其他選項 | 提示（可不填） | 來源 |
+|---|---|---|---|---|---|
+| 選擇 | Q: May I help you? A: ___ | Yes, please. | Yes, I may. / Yes, you would. | 課本 p.45 Sentences 第 1 句。 | 原題 |
+| 選擇 | Q: Would you set the table? A: ___ | Yes, I would. | Yes, I am. / Yes, you would. | 用 Would 問，就用 would 回答。 | 原題 |
+| 選擇 | Q: Could we have salad for dinner? A: ___ | Yes, we could. | Yes, we do. / Yes, we are. | 用 Could 問，就用 could 回答。 | 原題 |
+| 選擇 | Q: Can I put the napkins on the plates? A: ___ | No, you can't. | No, I can't. / No, you aren't. | 問「我可以…嗎？」，回答要說「你不可以」。 | 原題 |
+| 選擇 | I can't see anything. ___ | Could you find my glasses? | Could you sing a song? / May I borrow a pen? | 看不見東西，請別人幫忙找眼鏡。 | 原題 |
+| 選擇 | My pen is at home. ___ | May I borrow a pen? | Could you find my glasses? / Would you please not sing? | 筆放在家裡，跟別人借一支筆。 | 原題 |
+| 選擇 | I want to buy food, but I have no money. ___ | Will you give me some money? | May I come in? / Would you please not sing? | 想買東西但沒有錢。 | 原題 |
+| 選擇 | You are singing terribly! ___ | Would you please not sing? | Will you give me some money? / Could you find my glasses? | 唱得很難聽，請對方不要唱。 | 原題 |
+| 選擇 | Q: Could you find my glasses? A: ___ | Sure, I can. | Sure, you can. / Sure, I am. | 課本 p.46 第一題的回答。 | 原題 |
+
+## 改錯｜Exercise A Writing
+- 頁碼：課本 p.48 Exercise A
+- 提示：Could／Would 後面接原形動詞；有禮貌地請別人「不要」做，要說 please not。
+
+| 題型 | 題目 | 答案 | 其他選項 | 提示（可不填） | 來源 |
+|---|---|---|---|---|---|
+| 挑正確 | | Could you open the door? | Could you opening the door? / Could you opens the door? | Could 後面接原形動詞 open。 | 原題 |
+| 選擇 | Q: Could you open the door? A: Sure, I ___. | can | do / am | 被問 Could you…? 可以回答 Sure, I can. | 原題 |
+| 挑正確 | | Would you please not run in the kitchen? | Would you don't run in the kitchen? / Would you please don't run in the kitchen? | 請別人「不要」做：Would you please not…? | 原題 |
+| 選擇 | Sorry, Mom. I ___ do it again. | won't | am not / not | 「我不會再做了」，will not 縮寫成 won't。 | 原題 |
+
+## 閱讀｜Thomas Edison
+- 頁碼：課本 p.47 Reading
+- 提示：按「看文章」，再讀一次文章找答案。
+
+> **Thomas Edison**
+> Thomas Alva Edison was very famous. He invented the light bulb. He changed our lives greatly.
+> Edison was curious about everything when he was still a child. He wanted to hatch eggs, so he put the eggs in a nest and sat on them. He sat there until his older sister found him and stopped him.
+> Edison lived to the age of 84. In those 84 years, he had invented over a thousand things. Thomas Edison was a great man. We will never forget him.
+
+| 題型 | 題目 | 答案 | 其他選項 | 提示（可不填） | 來源 |
+|---|---|---|---|---|---|
+| 選擇 | What did Thomas Edison invent? | The light bulb. | The telephone. / The car. | 第一段：He invented the light bulb. | 原題 |
+| 選擇 | Why did he sit on the eggs? | He wanted to hatch them. | He was tired. / He wanted to eat them. | 第二段：He wanted to hatch eggs. | 原題 |
+| 選擇 | Did his sister stop him from sitting on the eggs? | Yes, she did. | No, she didn't. / Yes, he did. | 第二段：his older sister found him and stopped him. | 原題 |
+| 選擇 | How many years did he live? | 84 years. | 48 years. / 1,000 years. | 第三段：Edison lived to the age of 84. | 原題 |
+| 選擇 | Why can't people forget him? | He was a great man. | He sat on the eggs. / He had an older sister. | 第三段最後兩句。 | 原題 |
+| 是非 | Edison was curious about everything when he was a child. | 對 | | | 自編 |
+| 是非 | Edison's younger brother stopped him. | 錯 | | 是 older sister（姊姊）。 | 自編 |
+| 是非 | Edison invented over a thousand things. | 對 | | | 自編 |
 
 ## 單字｜Vocabulary（第 43 頁）
 - 頁碼：課本 p.43 Vocabulary

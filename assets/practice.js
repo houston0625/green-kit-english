@@ -28,7 +28,7 @@
   }
   const mageMini = () => '<img class="pik mage-mini" src="assets/anim/avatar-s.webp" alt="" draggable="false">';
   const HOSTS = CREW.filter(k => k !== 'red');   /* 紅色角色負責答錯時的提示 */
-  const BADGE = ['#FFD43B', '#3F86E6', '#8A5CC9', '#F9A8CB'];
+  let BADGE = ['#FFD43B', '#3F86E6', '#8A5CC9', '#F9A8CB'];   /* 選項 A～D 的顏色；插畫風格改成金、藏青、紫、天藍 */
   const main = $('#main');
   let unit = null, list = [], idx = 0, marks = [], streak = 0, hosts = [], walker = 'wing';
   /* marks[i]：花的顏色＝第一次就答對；'sprout'＝改過才答對；'miss'＝看了答案；沒有＝還沒做。分數從 marks 算，回去重做會更新 */
@@ -77,6 +77,7 @@
     if (words) MODE_NAME = dictation ? '英文聽寫' : mode === 'translate' ? '看中文寫英文' : '單字練習';
     if (themed) {
       document.body.classList.add('theme-art');
+      BADGE = ['#C9A24B', '#2D4A86', '#7B6BB5', '#5E9BD8'];
       /* 單字練習只出「寫單字」；句型練習出其他題型（聽力題照樣只在聽力練習） */
       u.sections = u.sections.filter(s => s.items.some(i => GK.isListen(i) || (i.type === '寫單字') === words));
       u.sections.forEach(s => { s.items = s.items.filter(i => GK.isListen(i) || (i.type === '寫單字') === words); });

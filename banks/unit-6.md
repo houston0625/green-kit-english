@@ -2,6 +2,9 @@
 
 範圍：課本 p.31～32。寫法說明見 [README.md](README.md)。
 出題：隨機 20 題／全部
+風格：插畫
+封面：flowers
+插畫：flowers, meadow, gate, tree, sky, wind, magic, stars
 
 ## 課文填空｜May I Take Your Order?
 - 頁碼：課本 p.31～32 課文
