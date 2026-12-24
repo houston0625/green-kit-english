@@ -1,9 +1,11 @@
 /* GreenKit English：共用程式（讀題庫 .md、隨機出題、作答、朗讀、音效）。
    題庫在 banks/unit-N.md，寫法見 banks/README.md。首頁 index.html 和練習頁 practice.html 都載入這個檔。 */
 const GK = (() => {
-  const VER = '1.9.0', DATE = '2026-12-24';
+  const VER = '1.10.0', DATE = '2026-12-24';
   const PER_ROUND = 15;
-  const UNITS = [1, 2, 3, 6, 7, 8, 9, 10];
+  const UNITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  /* 大考：把幾個單元的題庫合在一起隨機考（practice.html?exam=id）。sizes 是可以選的題數 */
+  const EXAMS = [{ id: '4-7', units: [4, 5, 6, 7], title: 'Unit 4～7 大考', scope: 'Unit 4～7・課本 p.19～42', sizes: [20, 40] }];
   const CREW = ['yellow', 'red', 'blue', 'purple', 'white', 'rock', 'wing', 'ice'];
   /* 插畫風格（Unit 7 以後）：assets/art/*.jpg 直式插畫、assets/anim/*.mp4 角色短動畫（已靜音） */
   const ART = ['meadow', 'gate', 'tree', 'sky', 'wind', 'magic', 'flowers', 'stars'];
@@ -89,7 +91,7 @@ const GK = (() => {
     if (!soundOn || !('speechSynthesis' in window)) return false;
     try {
       speechSynthesis.cancel();
-      const t = String(text).replace(/\$([\d,]+)/g, '$1 dollars').replace(/___/g, ' blank ').replace(/\*\*/g, '')
+      const t = String(text).replace(/\$([\d,]+)/g, '$1 dollars').replace(/<br>/g, ' ').replace(/___/g, ' blank ').replace(/\*\*/g, '')
         .replace(/[（(][^）)]*[㐀-鿿][^）)]*[）)]/g, ' ').replace(/[㐀-鿿（）]/g, ' ');   /* 題目裡的中文提示不念 */
       const u = new SpeechSynthesisUtterance(t);
       u.lang = 'en-US'; if (enVoice) u.voice = enVoice;
@@ -127,5 +129,5 @@ const GK = (() => {
   });
   function hop(el) { if (reduceMotion) return; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); }
 
-  return { VER, DATE, PER_ROUND, UNITS, CREW, PETAL, flowerSVG, sproutSVG, ART, artImg, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, drawAll, isListen, sayEn, stopSay, unlockSpeech, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
+  return { VER, DATE, PER_ROUND, UNITS, EXAMS, CREW, PETAL, flowerSVG, sproutSVG, ART, artImg, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, drawAll, isListen, sayEn, stopSay, unlockSpeech, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
 })();

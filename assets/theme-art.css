@@ -90,3 +90,16 @@ body.theme-art .beds{margin-top:10px}
   body.theme-art .mage-frame{max-width:96px;border-radius:16px}
   .art-start .art-text h1{font-size:28px}
 }
+
+/* ---------- 大考 ---------- */
+.exam-card{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:22px;align-items:center;border-top:8px solid var(--a-gold);
+  background:linear-gradient(120deg,#1d3263 0,#2d4a86 55%,#3b5fa8 100%);color:#fff;margin:8px 0 18px}
+.exam-art{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 8px 20px rgba(0,0,0,.3)}
+.exam-card h2{margin:2px 0 6px;font-size:32px;color:#fff}
+.exam-card .kicker{color:#f3dc9c}
+.exam-card p{margin:0 0 12px;color:#e6ecf8}
+.exam-card .btn.primary{background:var(--a-gold);border-color:var(--a-gold);color:#fff;box-shadow:0 3px 0 var(--a-gold-deep)}
+.done-q{font-size:24px}
+.done-hint{margin:6px 0 2px;color:var(--ink-soft)}
+body.theme-art .ra b{color:var(--good)}
+@media (max-width:640px){.exam-card{grid-template-columns:90px 1fr;gap:12px}.exam-card h2{font-size:24px}.exam-card p{font-size:14px}}
