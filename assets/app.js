@@ -1,10 +1,13 @@
 /* GreenKit English：共用程式（讀題庫 .md、隨機出題、作答、朗讀、音效）。
    題庫在 banks/unit-N.md，寫法見 banks/README.md。首頁 index.html 和練習頁 practice.html 都載入這個檔。 */
 const GK = (() => {
-  const VER = '1.6.0', DATE = '2026-12-10';
+  const VER = '1.7.0', DATE = '2026-12-24';
   const PER_ROUND = 15;
   const UNITS = [1, 2, 3, 6, 7];
   const CREW = ['yellow', 'red', 'blue', 'purple', 'white', 'rock', 'wing', 'ice'];
+  /* 插畫風格（Unit 7 以後）：assets/art/*.jpg 直式插畫、assets/anim/*.mp4 角色短動畫（已靜音） */
+  const ART = ['meadow', 'gate', 'tree', 'sky', 'wind', 'magic', 'flowers', 'stars'];
+  const artImg = (name, cls = '') => `<img class="art ${cls}" src="assets/art/${name}.jpg" alt="" draggable="false">`;
   const LISTEN = { '聽單字': '聽一聽，是哪一個單字？', '聽句子': '聽一聽，你聽到哪一句？', '聽意思': '聽一聽，這句話是什麼意思？', '聽數字': '聽一聽，是多少？', '聽問答': '聽問題，選出最好的回答。' };
   const TYPES = ['選擇', '挑正確', '重組', '拼字', '是非', '填空', '寫單字', ...Object.keys(LISTEN)];
 
@@ -16,8 +19,8 @@ const GK = (() => {
 
   /* ---------- 讀題庫 ---------- */
   function parse(md) {
-    const unit = { title: '', scope: '', perRound: PER_ROUND, allowAll: false, sections: [] };
-    let sec = null, inComment = false;
+    const unit = { title: '', scope: '', perRound: PER_ROUND, allowAll: false, style: '', cover: '', art: [], sections: [] };
+    let sec = null, inComment = false, m0;
     for (const raw of md.split(/\r?\n/)) {
       const line = raw.trim();
       if (inComment) { if (line.includes('-->')) inComment = false; continue; }
@@ -26,6 +29,10 @@ const GK = (() => {
       if (/^範圍[:：]/.test(line)) { unit.scope = line.replace(/^範圍[:：]\s*/, '').split('。')[0]; continue; }
       /* 出題：隨機 20 題／全部 → 每回 20 題，開始時可以選「全部題目」 */
       if (/^出題[:：]/.test(line)) { const n = line.match(/(\d+)\s*題/); if (n) unit.perRound = +n[1]; unit.allowAll = line.includes('全部'); continue; }
+      /* 風格：插畫 → 用插畫和動畫的版面（Unit 7 以後）；封面：首頁卡片的插畫；插畫：開始、成績畫面輪流用的插畫（assets/art/ 的檔名） */
+      if ((m0 = line.match(/^風格[:：]\s*(.+)$/))) { unit.style = m0[1].trim(); continue; }
+      if ((m0 = line.match(/^封面[:：]\s*(.+)$/))) { unit.cover = m0[1].trim(); continue; }
+      if ((m0 = line.match(/^插畫[:：]\s*(.+)$/))) { unit.art = m0[1].split(/[,，、\s]+/).filter(Boolean); continue; }
       if (/^## /.test(line)) { sec = { name: line.slice(3).trim(), page: '', hint: '', passage: [], items: [] }; unit.sections.push(sec); continue; }
       if (!sec) continue;
       let m;
@@ -39,6 +46,8 @@ const GK = (() => {
       }
     }
     unit.sections = unit.sections.filter(s => s.items.length);
+    if (!unit.art.length) unit.art = ART;
+    if (!unit.cover) unit.cover = unit.art[0];
     return unit;
   }
   const isListen = it => it.type.startsWith('聽');
@@ -118,5 +127,5 @@ const GK = (() => {
   });
   function hop(el) { if (reduceMotion) return; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); }
 
-  return { VER, DATE, PER_ROUND, UNITS, CREW, PETAL, flowerSVG, sproutSVG, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, drawAll, isListen, sayEn, stopSay, unlockSpeech, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
+  return { VER, DATE, PER_ROUND, UNITS, CREW, PETAL, flowerSVG, sproutSVG, ART, artImg, LISTEN, $, esc, shuffle, pick, parse, loadUnit, draw, drawAll, isListen, sayEn, stopSay, unlockSpeech, setSound, get soundOn() { return soundOn; }, ICON, pikImg, hop, reduceMotion };
 })();

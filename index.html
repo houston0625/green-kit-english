@@ -7,7 +7,8 @@
 <title>GreenKit English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1.6.0">
+<link rel="stylesheet" href="assets/app.css?v=1.7.0">
+<link rel="stylesheet" href="assets/theme-art.css?v=1.7.0">
 </head>
 <body>
 <header class="hero">
@@ -22,7 +23,7 @@
     <h2>怎麼練習</h2>
     <ul>
       <li><b>句型練習</b>：選擇、挑出正確的句子、排字卡、拼單字、對或錯。開始時可以選「隨機出題」（每次不一樣）或「全部題目」（照課本順序）。</li>
-      <li><b>Unit 6</b>：用鍵盤打字，練習課文填空（會念句子給你聽）和單字。</li>
+      <li><b>Unit 6 以後</b>：用鍵盤打字，練習課文填空（會念句子給你聽）和單字。Unit 7 以後的單字練習可以選「英文聽寫」或「看中文寫英文」。</li>
       <li>上方的題號可以點，直接跳到那一題重練；每題也有「上一題」「下一題」。</li>
       <li><b>聽力練習</b>：平板會念英文，聽完選答案。請打開聲音。</li>
       <li>答錯第一次會給提示，告訴你翻<b>課本</b>或<b>習作</b>哪一頁；第二次會直接告訴你答案。</li>
@@ -34,7 +35,7 @@
 
 <footer class="foot">非官方、粉絲自製教材・僅供學習使用<span id="ver"></span></footer>
 
-<script src="assets/app.js?v=1.6.0"></script>
+<script src="assets/app.js?v=1.7.0"></script>
 <script>
 (() => {
   const { $, esc, shuffle, CREW, ICON, pikImg } = GK;
@@ -45,8 +46,19 @@
   GK.UNITS.forEach((u, i) => {
     GK.loadUnit(u).then(d => {
       const n = l => d.sections.reduce((s, x) => s + x.items.filter(it => GK.isListen(it) === l).length, 0);
-      if (u === 7) {
-        $('#u7').innerHTML = `<img class="u7-cover" src="assets/unit7/meadow.jpg" alt=""><p class="kicker">Unit 7</p><h2>${esc(d.title.replace(/^Unit 7 /, ''))}</h2><p>${esc(d.scope)}</p><div class="unit-btns"><a class="btn primary" href="practice.html?u=7&m=v">單字練習</a><a class="btn sun" href="practice.html?u=7&m=s">句型練習</a></div>`;
+      /* 插畫風格的單元（題庫寫「風格：插畫」）：封面插畫＋單字練習／句型練習 */
+      if (d.style === '插畫') {
+        const all = d.sections.flatMap(s => s.items), nw = all.filter(it => it.type === '寫單字').length, ns = all.filter(it => it.type !== '寫單字' && !GK.isListen(it)).length, nl = all.filter(GK.isListen).length;
+        const card = $('#u' + u); card.classList.add('art');
+        card.innerHTML = `${GK.artImg(d.cover, 'unit-art')}
+          <p class="kicker">Unit ${u}</p>
+          <h2>${esc(d.title.replace(/^Unit\s*\d+\s*/, ''))}</h2>
+          <p class="scope">${esc(d.scope)}</p>
+          <div class="unit-btns">
+            ${nw ? `<a class="btn primary" href="practice.html?u=${u}&m=v">${ICON.book}單字練習<small>${nw} 個單字</small></a>` : ''}
+            ${ns ? `<a class="btn sun" href="practice.html?u=${u}&m=s">${ICON.next}句型練習<small>${ns} 題</small></a>` : ''}
+            ${nl ? `<a class="btn" href="practice.html?u=${u}&m=l">${ICON.spk}聽力練習<small>${nl} 題</small></a>` : ''}
+          </div>`;
         return;
       }
       const name = d.title.replace(/^Unit\s*\d+\s*/, '');

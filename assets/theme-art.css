@@ -1,0 +1,92 @@
+/* GreenKit English：插畫風格（題庫寫「風格：插畫」的單元，Unit 7 以後）。
+   配色取自插畫裡魔法師的白、金、藏青；背景是黃昏的天空和羊皮紙色；不出現皮克敏。
+   練習頁 body 加上 .theme-art 才會套用；首頁的插畫單元卡片用 .card.unit.art。 */
+:root{
+  --a-navy:#2d4a86;--a-navy-deep:#1d3263;--a-navy-soft:#e6ecf8;
+  --a-gold:#c9a24b;--a-gold-deep:#9c7a2c;--a-gold-soft:#f7eed6;
+  --a-cream:#fbf7ee;--a-bloom:#8fb8ff;
+}
+
+/* ---------- 首頁：插畫單元的卡片 ---------- */
+.card.unit.art{border-top:8px solid var(--a-gold);background:linear-gradient(180deg,#fff 0,#fffdf8 100%)}
+.card.unit.art h2{color:var(--a-navy-deep);padding-right:0}
+.card.unit.art .kicker{color:var(--a-gold-deep)}
+.unit-art{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%;border-radius:14px;margin:4px 0 12px;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--a-gold-soft)}
+.card.unit.art .btn.primary{background:var(--a-navy);border-color:var(--a-navy);box-shadow:0 3px 0 var(--a-navy-deep)}
+.card.unit.art .btn.sun{background:var(--a-gold);border-color:var(--a-gold);color:#fff;box-shadow:0 3px 0 var(--a-gold-deep)}
+
+/* ---------- 練習頁：背景、顏色 ---------- */
+body.theme-art{background:#f3eee2}
+body.theme-art .scenery{background:linear-gradient(180deg,#cfdcf6 0,#e7ecf7 34%,#f6f0e3 70%,#efe4c8 100%)}
+body.theme-art .scenery .hills,body.theme-art .scenery .cloud{display:none}
+body.theme-art .scenery::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 1.6px) 0 0/46px 46px,radial-gradient(circle,rgba(201,162,75,.35) 1px,transparent 1.4px) 23px 23px/46px 46px;opacity:.7}
+body.theme-art .topbar{box-shadow:0 2px 0 var(--a-gold-soft),0 4px 14px rgba(29,50,99,.10)}
+body.theme-art .tb-title b{color:var(--a-navy-deep)}
+body.theme-art .btn.home,body.theme-art .btn.primary{background:var(--a-navy);border-color:var(--a-navy);color:#fff;box-shadow:0 3px 0 var(--a-navy-deep)}
+body.theme-art .btn.sun{background:var(--a-gold);border-color:var(--a-gold);color:#fff;box-shadow:0 3px 0 var(--a-gold-deep)}
+body.theme-art .card{box-shadow:0 0 0 4px #fff,0 10px 28px rgba(29,50,99,.14)}
+body.theme-art .sec-tag{color:var(--a-navy);background:var(--a-navy-soft)}
+body.theme-art .bloom{background:#eef4ff;border-color:#c6d8fb;color:var(--a-navy)}
+body.theme-art .start h1,body.theme-art .result h1{color:var(--a-navy-deep)}
+body.theme-art .kicker{color:var(--a-gold-deep)}
+body.theme-art input.gap:focus{background:#fff8e6;border-color:var(--a-navy)}
+body.theme-art .who{background:var(--a-navy-soft);color:var(--a-navy)}
+
+/* 題號小路：魔法師走在題號上 */
+body.theme-art .trail-inner .path{border-top-color:#d8c79b}
+body.theme-art .qdot{background:var(--a-cream);border-color:#d8c79b;color:#7a6431;box-shadow:inset 0 -3px 0 #ecdfba}
+body.theme-art .qdot.cur{background:var(--a-navy);border-color:var(--a-navy-deep);color:#fff;box-shadow:0 0 0 4px rgba(45,74,134,.22)}
+body.theme-art .qdot.done.fl{background:#e9f1ff;border-color:#9dbcf2;color:var(--a-navy)}
+body.theme-art .qdot.done.sp{background:#fff6d6;border-color:#e6c45c;color:#6b4f00}
+.mage-mini{display:block;height:100%;width:auto}
+body.theme-art .trail-inner .walker{top:-2px;height:58px}
+body.theme-art .trail-inner .walker .mage-mini{height:58px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+
+/* ---------- 開始畫面：左邊插畫、右邊說明 ---------- */
+.art-start{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:26px;align-items:center;text-align:left}
+.art-frame{border-radius:18px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--a-gold-soft),0 8px 22px rgba(29,50,99,.18)}
+.art-frame .art{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.art-start .art-text h1{margin:2px 0 8px;font-size:36px}
+.art-start .pick{justify-content:flex-start}
+.art-start .pick-title{text-align:left}
+
+/* ---------- 出題的魔法師（短動畫，白底，放在白色相框裡） ---------- */
+.mage-frame{width:100%;max-width:200px;aspect-ratio:1/1;background:#fff;border-radius:22px;overflow:hidden;
+  box-shadow:0 0 0 4px #fff,0 0 0 7px var(--a-gold-soft),0 8px 20px rgba(29,50,99,.16)}
+.mage-frame .mage{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
+body.theme-art .host{height:auto;justify-content:flex-start;gap:8px;animation:enter .5s cubic-bezier(.3,1.5,.5,1)}
+body.theme-art .host-hint{color:var(--a-navy);box-shadow:0 2px 0 var(--a-gold-soft)}
+body.theme-art .scene-q .card.q::before{top:80px}
+
+/* 回饋泡泡旁的小魔法師 */
+body.theme-art .feedback .hopper{height:84px}
+body.theme-art .good .bubble{background:#eef4ff;border-color:#bcd2f6}
+body.theme-art .good .bubble::before{border-right-color:#bcd2f6}
+
+/* 連續答對：魔法師升級 */
+.cheer-mage{max-width:170px;margin:0 auto 4px}
+body.theme-art .cheer-box{border-color:var(--a-gold)}
+body.theme-art .cheer-box b{color:var(--a-navy-deep)}
+
+/* ---------- 成績：藍色花海 ---------- */
+body.theme-art .garden{background:linear-gradient(180deg,#14203f 0,#1d3263 100%);padding:0 0 14px;overflow:hidden}
+.field-frame{width:100%;aspect-ratio:16/9;max-height:420px;overflow:hidden}
+.field-frame .field{display:block;width:100%;height:100%;object-fit:cover;object-position:30% 45%}
+body.theme-art .beds{margin-top:10px}
+
+/* ---------- iPad 直放、手機 ---------- */
+@media (max-width:900px),(orientation:portrait){
+  body.theme-art .host{flex-direction:row;align-items:flex-end}
+  body.theme-art .mage-frame{max-width:132px}
+  body.theme-art .scene-q .card.q::before{left:56px;top:-26px}
+}
+@media (max-width:760px){
+  .art-start{grid-template-columns:1fr;text-align:center;gap:16px}
+  .art-start .art-frame{max-width:230px;margin:0 auto}
+  .art-start .pick,.art-start .pick-title{justify-content:center;text-align:center}
+}
+@media (max-width:640px){
+  body.theme-art .mage-frame{max-width:96px;border-radius:16px}
+  .art-start .art-text h1{font-size:28px}
+}

@@ -1,18 +1,32 @@
 /* GreenKit English：練習頁（practice.html?u=單元&m=s 句型練習 / m=l 聽力練習）。
    每回從題庫隨機抽題（題庫可以設定每回幾題、能不能選「全部題目」）；填空和寫單字用鍵盤打字；答錯第一次給提示和課本／習作頁碼，第二次直接看答案。
    畫面：上方是 15 顆踏腳石的小路（角色一題走一步，答對種花）；每題由一位角色出題，題目是它的對話框；
-   答對噴花瓣、花飛進右上角的花朵數；連續答對有全員歡呼；成績是一座花園。 */
+   答對噴花瓣、花飛進右上角的花朵數；連續答對有全員歡呼；成績是一座花園。
+   題庫寫「風格：插畫」的單元（Unit 7 以後）改用插畫版面：出題的是會動的魔法師（等作答時思考、答對施魔法、
+   答錯翻魔法書、聽力戴耳機），開始和成績畫面用插畫，不出現皮克敏。 */
 (() => {
   const { $, esc, shuffle, pick, sayEn, stopSay, ICON, pikImg, hop, CREW, PETAL, flowerSVG, sproutSVG, LISTEN } = GK;
   const P = new URLSearchParams(location.search);
   const U = GK.UNITS.includes(+P.get('u')) ? +P.get('u') : 1;
-  const themed = U === 7;
   const mode = P.get('m');
-  const words = themed && ['v','dictation','translate'].includes(mode);
-  const dictation = words && mode === 'dictation';
-  const art = (name, cls) => `<img class="${cls}" src="assets/unit7/${name}.jpg" alt="">`;
-  const LISTEN_MODE = !themed && P.get('m') === 'l';
-  const MODE_NAME = words ? (dictation ? '英文聽寫' : mode === 'translate' ? '看中文寫英文' : '單字練習') : LISTEN_MODE ? '聽力練習' : '句型練習';
+  const LISTEN_MODE = mode === 'l';
+  /* themed＝插畫版面；words＝單字練習（m=v 選考法、m=dictation 英文聽寫、m=translate 看中文寫英文） */
+  let themed = false, words = false, dictation = false, MODE_NAME = LISTEN_MODE ? '聽力練習' : '句型練習';
+  const ART_FLOWERS = ['#8FB8FF', '#BFD6FF', '#FFFFFF', '#A8C4F2', '#D9C8FF', '#FFE6A3'];   /* 藍色花海的顏色 */
+  const ANIM = n => `assets/anim/${n}`;
+  /* 魔法師動畫：think 思考、listen 戴耳機、magic 施魔法、book 翻魔法書、levelup 升級、field 花海 */
+  function mageHTML(state, cls = 'mage') {
+    if (GK.reduceMotion) return `<img class="${cls}" src="${ANIM(state)}.jpg" alt="" data-state="${state}">`;
+    return `<video class="${cls}" src="${ANIM(state)}.mp4" poster="${ANIM(state)}.jpg" data-state="${state}" muted autoplay loop playsinline webkit-playsinline disablepictureinpicture preload="auto"></video>`;
+  }
+  function playAll(root = document) { root.querySelectorAll('video').forEach(v => { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); }); }
+  function setMage(state) {
+    const v = main.querySelector('.host .mage'); if (!v || v.dataset.state === state) return;
+    v.dataset.state = state;
+    if (v.tagName === 'IMG') { v.src = ANIM(state) + '.jpg'; return; }
+    v.poster = ANIM(state) + '.jpg'; v.src = ANIM(state) + '.mp4'; playAll(v.parentNode);
+  }
+  const mageMini = () => '<img class="pik mage-mini" src="assets/anim/avatar-s.webp" alt="" draggable="false">';
   const HOSTS = CREW.filter(k => k !== 'red');   /* 紅色角色負責答錯時的提示 */
   const BADGE = ['#FFD43B', '#3F86E6', '#8A5CC9', '#F9A8CB'];
   const main = $('#main');
@@ -31,7 +45,7 @@
   const bloomEl = $('#bloom');
   function renderBloom(pop) {
     bloomEl.hidden = false;   /* 開始練習後才出現（開始畫面不顯示空的花朵數） */
-    bloomEl.innerHTML = flowerSVG('#F9B3CC') + `<b>${score()}</b>`;
+    bloomEl.innerHTML = flowerSVG(themed ? '#8FB8FF' : '#F9B3CC') + `<b>${score()}</b>`;
     if (pop && !GK.reduceMotion) { bloomEl.classList.remove('pop'); void bloomEl.offsetWidth; bloomEl.classList.add('pop'); }
   }
   function renderTrail() {
@@ -45,7 +59,7 @@
     t.innerHTML = `<div class="trail-scroll"><div class="trail-inner" style="min-width:${n * 40}px"><div class="path"></div>${list.map((_, i) => {
       const m = marks[i];
       return `<button type="button" class="qdot ${i === idx ? 'cur' : ''} ${m ? 'done ' + (m === 'sprout' || m === 'miss' ? 'sp' : 'fl') : ''}" data-go="${i}" style="left:${(i + .5) / n * 100}%" aria-label="第 ${i + 1} 題">${i + 1}${m ? `<i class="mark">${m === 'sprout' || m === 'miss' ? sproutSVG() : flowerSVG(m)}</i>` : ''}</button>`;
-    }).join('')}<span class="walker" style="left:${(pos + .5) / n * 100}%">${pikImg(walker)}</span></div></div>
+    }).join('')}<span class="walker" style="left:${(pos + .5) / n * 100}%">${themed ? mageMini() : pikImg(walker)}</span></div></div>
       <span class="trail-text">${idx < n ? `第 ${idx + 1} / ${n} 題` : '完成！'}</span>`;
     const sc = t.querySelector('.trail-scroll'), cur = t.querySelector('.qdot.cur');
     if (cur && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = cur.offsetLeft - sc.clientWidth / 2;
@@ -57,31 +71,51 @@
   /* ---------- 開始 ---------- */
   GK.loadUnit(U).then(u => {
     unit = u;
+    themed = u.style === '插畫';
+    words = themed && ['v', 'dictation', 'translate'].includes(mode);
+    dictation = words && mode === 'dictation';
+    if (words) MODE_NAME = dictation ? '英文聽寫' : mode === 'translate' ? '看中文寫英文' : '單字練習';
     if (themed) {
-      document.body.classList.add('unit-seven');
-      u.sections = u.sections.filter(s => s.items.some(i => i.type === (words ? '寫單字' : '填空')));
+      document.body.classList.add('theme-art');
+      /* 單字練習只出「寫單字」；句型練習出其他題型（聽力題照樣只在聽力練習） */
+      u.sections = u.sections.filter(s => s.items.some(i => GK.isListen(i) || (i.type === '寫單字') === words));
+      u.sections.forEach(s => { s.items = s.items.filter(i => GK.isListen(i) || (i.type === '寫單字') === words); });
     }
     document.title = `Unit ${U} ${MODE_NAME}｜GreenKit English`;
     $('#unitName').textContent = u.title;
     $('#modeName').textContent = MODE_NAME;
     if (words && mode === 'v') {
-      main.innerHTML = `<section class="card start">${art('gate','u7-start')}<h1>單字練習</h1><div class="pick"><a class="btn primary big" href="?u=7&m=dictation">英文聽寫</a><a class="btn sun big" href="?u=7&m=translate">看中文寫英文</a></div></section>`;
+      const nv = u.sections.reduce((s, x) => s + x.items.filter(i => !GK.isListen(i)).length, 0);
+      main.innerHTML = `<section class="card start art-start">
+        <div class="art-frame">${GK.artImg(u.art[1 % u.art.length])}</div>
+        <div class="art-text"><p class="kicker">${esc(u.title)}</p><h1>單字練習</h1>
+          <p class="sub">${esc(u.scope)}・單字 ${nv} 個。選一種考法：</p>
+          <div class="pick"><a class="btn primary big" href="practice.html?u=${U}&m=dictation">${ICON.spk}英文聽寫<small>聽英文，拼出單字</small></a>
+          <a class="btn sun big" href="practice.html?u=${U}&m=translate">${ICON.book}看中文寫英文<small>看中文，打出英文</small></a></div></div>
+      </section>`;
       return;
     }
     const total = u.sections.reduce((s, x) => s + x.items.filter(i => GK.isListen(i) === LISTEN_MODE).length, 0);
     const per = Math.min(u.perRound, total), choose = u.allowAll && total > per;
     const reading = dictation || LISTEN_MODE || u.sections.some(x => x.items.some(i => i.type === '填空'));
-    main.innerHTML = `<section class="card start">
-      ${themed ? art(words ? "gate" : "tree","u7-start") : `<div class="crew hopper big">${shuffle(CREW).map(k => pikImg(k)).join('')}</div>`}
-      <p class="kicker">${esc(u.title)}</p>
-      <h1>${MODE_NAME}</h1>
-      <p class="sub">上面的題號可以點，隨時跳到任何一題；第一次就答對會種出一朵花！<br>${esc(u.scope)}・題庫 ${total} 題。${reading ? `<br><b>${dictation ? '聽英文後拼出單字或片語。' : LISTEN_MODE ? '' : '課文填空會念句子給你聽。'}請把聲音打開，點角色可以再聽一次。</b>` : ''}</p>
-      ${choose ? `<p class="pick-title">選一種練習方式：</p><div class="pick">
+    const info = `上面的題號可以點，隨時跳到任何一題；第一次就答對會${themed ? '開出一朵藍色的花' : '種出一朵花'}！<br>${esc(u.scope)}・題庫 ${total} 題。${reading ? `<br><b>${dictation ? '聽英文後拼出單字或片語。' : LISTEN_MODE ? '' : '課文填空會念句子給你聽。'}請把聲音打開，點角色可以再聽一次。</b>` : ''}`;
+    const buttons = choose ? `<p class="pick-title">選一種練習方式：</p><div class="pick">
         <button class="btn primary big" id="goBtn">${ICON.next}隨機 ${per} 題<small>每次都不一樣</small></button>
         <button class="btn sun big" id="allBtn">${ICON.book}全部 ${total} 題<small>照課本順序</small></button></div>`
-      : `<button class="btn primary big" id="goBtn">${ICON.next}出發！</button>`}
+      : `<button class="btn primary big" id="goBtn">${ICON.next}出發！</button>`;
+    main.innerHTML = themed ? `<section class="card start art-start">
+        <div class="art-frame">${GK.artImg(u.art[(dictation ? 4 : words ? 1 : LISTEN_MODE ? 3 : 2) % u.art.length])}</div>
+        <div class="art-text"><p class="kicker">${esc(u.title)}</p><h1>${MODE_NAME}</h1><p class="sub">${info}</p>${buttons}</div>
+      </section>`
+      : `<section class="card start">
+      <div class="crew hopper big">${shuffle(CREW).map(k => pikImg(k)).join('')}</div>
+      <p class="kicker">${esc(u.title)}</p>
+      <h1>${MODE_NAME}</h1>
+      <p class="sub">${info}</p>
+      ${buttons}
     </section>`;
-    const go = all => { if (reading) { if (!GK.soundOn) { GK.setSound(true); renderSound(); } GK.unlockSpeech(); } newRound(themed || all); };
+    /* 題目不多（不到一回的題數）時，照課本順序全部練 */
+    const go = all => { if (reading) { if (!GK.soundOn) { GK.setSound(true); renderSound(); } GK.unlockSpeech(); } newRound(all || total <= per); };
     $('#goBtn').onclick = () => go(false);
     if (choose) $('#allBtn').onclick = () => go(true);
   }).catch(() => {
@@ -160,12 +194,12 @@
       body = `<div class="listen"><button class="btn primary big" data-a="play">${ICON.spk}播放</button><button class="btn" data-a="slow">${ICON.turtle}慢慢念</button></div><p class="sentence fill" id="fill">${fillHTML(it.q, true)}</p>`;
     } else if (it.type === '寫單字') {
       prompt = dictation ? '聽英文，拼出單字或片語' : '打出課本上的英文';
-      body = `${dictation ? '<div class="listen"><button class="btn primary" data-a="play">播放</button><button class="btn" data-a="slow">慢慢念</button></div>' : `<p class="zh big">${esc(it.q)}</p>`}<p class="sentence fill" id="fill">${GAP.replace('class="gap"', 'class="gap wide"')}</p>`;
+      body = `${dictation ? `<div class="listen"><button class="btn primary big" data-a="play">${ICON.spk}播放</button><button class="btn" data-a="slow">${ICON.turtle}慢慢念</button></div>` : `<p class="zh big">${esc(it.q)}</p>`}<p class="sentence fill" id="fill">${GAP.replace('class="gap"', 'class="gap wide"')}</p>`;
     }
     const passage = sec.passage.length ? `<details class="passage" open><summary>${ICON.book}看文章</summary><div class="ptext">${passageHTML(sec)}</div></details>` : '';
-    main.innerHTML = `<section class="scene-q" style="--hc:${GK.PETAL[host]}">
+    main.innerHTML = `<section class="scene-q" style="--hc:${themed ? '#C9A24B' : GK.PETAL[host]}">
       <div class="host hopper ${reads ? 'speaker' : ''}" ${reads ? 'data-a="play" role="button" aria-label="再聽一次"' : ''}>
-        ${themed ? art((words ? ['gate','wind','magic'] : ['tree','sky','meadow'])[idx % 3], 'u7-host') : pikImg(host, 'enter')}
+        ${themed ? `<div class="mage-frame">${mageHTML(reads ? 'listen' : 'think')}</div>` : pikImg(host, 'enter')}
         ${reads ? `<span class="host-hint">${ICON.spk}點我再聽</span>` : ''}
       </div>
       <div class="card q">
@@ -189,6 +223,7 @@
       else if (a === 'slow') speak(readText(it), true);
       else if (a === 'say') speak(it.type === '拼字' ? it.a : b.dataset.t);
     });
+    if (themed) playAll(main);
     if (it.type === '重組' || it.type === '拼字') tiles();
     else if (typed(it)) typing();
     else options();
@@ -318,7 +353,7 @@
   /* 從答對的地方噴出花瓣 */
   function burst(el) {
     if (GK.reduceMotion) return;
-    const [x, y] = center(el), cols = Object.values(PETAL);
+    const [x, y] = center(el), cols = themed ? ART_FLOWERS : Object.values(PETAL);
     for (let i = 0; i < 16; i++) {
       const d = document.createElement('i'); d.className = 'petal';
       const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 90;
@@ -339,8 +374,9 @@
   /* 連續答對：全員出來歡呼 */
   function cheer(n) {
     const c = $('#cheer');
-    c.innerHTML = `<div class="cheer-box"><div class="crew">${shuffle(CREW).slice(0, 5).map(k => pikImg(k, 'jump')).join('')}</div><b>連續答對 ${n} 題！</b></div>`;
+    c.innerHTML = `<div class="cheer-box">${themed ? `<div class="mage-frame cheer-mage">${mageHTML('levelup', 'mage')}</div>` : `<div class="crew">${shuffle(CREW).slice(0, 5).map(k => pikImg(k, 'jump')).join('')}</div>`}<b>連續答對 ${n} 題！</b></div>`;
     c.hidden = false;
+    if (themed) playAll(c);
     clearTimeout(cheer.t); cheer.t = setTimeout(() => { c.hidden = true; }, 1700);
   }
 
@@ -348,7 +384,7 @@
   function fb(who, html) {
     const f = $('#fb'); f.hidden = false;
     f.className = 'feedback ' + (who === 'red' ? 'bad' : 'good');
-    f.innerHTML = `<div class="hopper">${pikImg(who, 'enter')}</div><div class="bubble">${html}</div>`;
+    f.innerHTML = `<div class="hopper">${themed ? mageMini() : pikImg(who, 'enter')}</div><div class="bubble">${html}</div>`;
   }
   const ruleText = () => esc(it.hint || it.sec.hint);
   function afterAnswer() {
@@ -365,27 +401,38 @@
   }
   function right(el) {
     const h = hostEl(); if (h) { h.classList.remove('enter'); hop(h); }
+    if (themed) setMage('magic');
     if (tries === 0) {
       streak++;
-      const col = PETAL[hosts[idx]];
+      const col = themed ? ART_FLOWERS[idx % ART_FLOWERS.length] : PETAL[hosts[idx]];
       marks[idx] = col;
       burst(el); flyFlower(el, col);
-      fb(hosts[idx], `<b>${pick(['答對了！', '太棒了！', '完全正確！', '好厲害！', '種出一朵花！'])}</b>`);
-      if (streak >= 3 && (streak === 3 || streak % 5 === 0)) { const s = streak; setTimeout(() => cheer(s), 500); }
+      fb(hosts[idx], `<b>${pick(themed ? ['答對了！', '太棒了！', '完全正確！', '魔法成功！', '開出一朵藍色的花！'] : ['答對了！', '太棒了！', '完全正確！', '好厲害！', '種出一朵花！'])}</b>`);
+      if (streak >= 3 && (streak === 3 || streak % 5 === 0)) { const s = streak, at = idx; setTimeout(() => { if (idx === at && !main.querySelector('.result')) cheer(s); }, 500); }
     } else {
       streak = 0; marks[idx] = 'sprout';
-      fb(hosts[idx], '<b>對了！改過來就學會了！</b><span>這次是改過才答對，長出一棵小芽。點上面這一題的石頭可以再練一次，第一次就答對會開花。</span>');
+      fb(hosts[idx], '<b>對了！改過來就學會了！</b><span>這次是改過才答對，長出一棵小芽。點上面的題號可以再練一次，第一次就答對會開花。</span>');
     }
     afterAnswer();
   }
   function hint(extra) {
     streak = 0;
+    if (themed) setMage('book');   /* 翻魔法書＝提醒去翻課本 */
     fb('red', `<b>再想一想！</b>${extra ? `<span>${esc(extra)}</span>` : ''}<span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
   }
   function reveal(mark) {
     streak = 0; marks[idx] = 'miss'; mark();
+    if (themed) setMage('book');
     fb('red', `<b>正確答案是：${esc(answerText(it))}</b><span>${ruleText()}</span>${pagePill(it.sec, it.self)}`);
     afterAnswer();
+  }
+
+  /* 插畫版面的成績頁：連到同單元的其他練習 */
+  function otherLinks() {
+    const L = [];
+    if (words) L.push(dictation ? ['translate', '改練看中文寫英文'] : ['dictation', '改練英文聽寫'], ['s', '去句型練習']);
+    else { L.push(['v', '去單字練習']); if (LISTEN_MODE) L.push(['s', '去句型練習']); }
+    return L.map(([m, t]) => `<a class="btn" href="practice.html?u=${U}&m=${m}">${t}</a>`).join('');
   }
 
   /* ---------- 成績：我的花園 ---------- */
@@ -394,7 +441,7 @@
     const n = list.length, sc = score(), pct = sc / n;
     const review = list.map((x, i) => ({ x, i, m: marks[i] })).filter(r => r.m === 'sprout' || r.m === 'miss' || r.m === undefined);
     const stars = pct >= .9 ? 3 : pct >= .7 ? 2 : 1;
-    const msg = sc === n ? '全部第一次就答對，花園開滿了花！' : pct >= .8 ? '花園好漂亮！把下面的題目再看一次，就能開滿花！' : pct >= .6 ? '不錯喔！翻翻課本，再練一次會開更多花！' : '小芽也會長大！照下面的頁碼翻課本看一看，再練一次！';
+    const msg = themed ? (sc === n ? '全部第一次就答對，開滿了一整片藍色花海！' : pct >= .8 ? '花海好漂亮！把下面的題目再看一次，就能開滿花！' : pct >= .6 ? '不錯喔！翻翻課本，再練一次會開更多花！' : '小芽也會長大！照下面的頁碼翻課本看一看，再練一次！') : sc === n ? '全部第一次就答對，花園開滿了花！' : pct >= .8 ? '花園好漂亮！把下面的題目再看一次，就能開滿花！' : pct >= .6 ? '不錯喔！翻翻課本，再練一次會開更多花！' : '小芽也會長大！照下面的頁碼翻課本看一看，再練一次！';
     const pages = [...new Set(review.map(r => r.x.sec.page).filter(Boolean))];
     const why = m => m === 'sprout' ? '改過才答對' : m === 'miss' ? '看了答案' : '還沒做';
     const other = LISTEN_MODE ? 's' : 'l';
@@ -402,11 +449,11 @@
     const total = count(LISTEN_MODE), hasOther = count(!LISTEN_MODE) > 0;
     main.innerHTML = `<section class="card result">
       <div class="garden">
-        ${themed ? art(words ? "flowers" : "stars","u7-start") : `<div class="crew hopper">${shuffle(CREW).map(k => pikImg(k, 'jump')).join('')}</div>`}
+        ${themed ? `<div class="field-frame">${mageHTML('field', 'field')}</div>` : `<div class="crew hopper">${shuffle(CREW).map(k => pikImg(k, 'jump')).join('')}</div>`}
         <div class="beds">${marks.map((m, i) => `<span class="bed" style="animation-delay:${i * 70}ms">${m === 'sprout' || m === 'miss' || !m ? sproutSVG() : flowerSVG(m)}</span>`).join('')}</div>
       </div>
       <p class="stars">${[0, 1, 2].map(i => `<i class="${i < stars ? 'on' : ''}">${ICON.star}</i>`).join('')}</p>
-      <h1>種出 ${sc} 朵花（${sc} / ${n} 題第一次就答對）</h1>
+      <h1>${themed ? '開出' : '種出'} ${sc} 朵花（${sc} / ${n} 題第一次就答對）</h1>
       <p class="sub">${msg}</p>
       ${pages.length ? `<div class="go-pages"><b>回去翻一翻：</b>${pages.map(p => `<span class="page-pill">${ICON.book}${esc(p)}</span>`).join('')}</div>` : ''}
       ${review.length ? `<h2>要再看一次的題目<small>（點「再練這題」直接回去練）</small></h2><ol class="review">${review.map(({ x, i, m }) => `<li value="${i + 1}"><span class="sec-tag">${esc(x.sec.name)}</span>${x.self ? SELF_TAG : ''}<span class="why ${m || 'none'}">${why(m)}</span>
@@ -416,10 +463,11 @@
       <div class="nav center">
         <button class="btn primary big" id="againBtn">${ICON.again}${allMode ? '全部題目再練一次' : '再練一次（換新題目）'}</button>
         ${unit.allowAll ? `<button class="btn sun" id="swapBtn">${allMode ? `改練隨機 ${Math.min(unit.perRound, total)} 題` : `改練全部 ${total} 題`}</button>` : ''}
-        ${hasOther ? `<a class="btn" href="practice.html?u=${U}&m=${other}">${LISTEN_MODE ? '去句型練習' : '去聽力練習'}</a>` : ''}
+        ${themed ? otherLinks() : hasOther ? `<a class="btn" href="practice.html?u=${U}&m=${other}">${LISTEN_MODE ? '去句型練習' : '去聽力練習'}</a>` : ''}
         <a class="btn" href="index.html">${ICON.home}回首頁</a>
       </div>
     </section>`;
+    if (themed) playAll(main);
     $('#againBtn').onclick = () => { newRound(); window.scrollTo(0, 0); };
     main.querySelector('.review')?.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goTo(+b.dataset.go); });
     if ($('#swapBtn')) $('#swapBtn').onclick = () => { newRound(!allMode); window.scrollTo(0, 0); };

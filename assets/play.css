@@ -206,10 +206,3 @@ button.stone:focus-visible{outline:3px solid var(--frost);outline-offset:3px}
   .qdot{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:14px}
   .trail-inner .walker,.trail-inner .walker .pik{height:40px}
 }
-.unit-seven .u7-start { display: block; width: clamp(104px,16vw,168px); margin: 0 auto 12px; border-radius: 16px; }
-.unit-seven .u7-host { width: 100%; max-width: 180px; height: auto; border-radius: 16px; }
-.unit-seven .host { min-width: 0; }
-@media (max-width: 600px) {
-  .unit-seven .u7-host { width: 48px; }
-  .unit-seven .host { margin: 0; }
-}

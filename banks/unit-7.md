@@ -1,6 +1,8 @@
 # Unit 7 The Insect Show
 
 範圍：課本 p.37～38。
+風格：插畫
+封面：meadow
 
 **練習方式**
 

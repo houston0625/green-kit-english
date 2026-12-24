@@ -176,6 +176,3 @@ code{background:var(--leaf-soft);padding:0 6px;border-radius:6px}
   .letters .tile,.spell .slot{width:42px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* Unit 7 illustrated cover */
-#u7 .u7-cover { float: right; width: clamp(64px,22%,112px); aspect-ratio: 3/4; border-radius: 14px; margin: 0 0 8px 12px; }
-#u7 .unit-btns { clear: both; }
