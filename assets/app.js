@@ -1,7 +1,7 @@
 /* GreenKit English：共用程式（讀題庫 .md、隨機出題、作答、朗讀、音效）。
    題庫在 banks/unit-N.md，寫法見 banks/README.md。首頁 index.html 和練習頁 practice.html 都載入這個檔。 */
 const GK = (() => {
-  const VER = '1.10.0', DATE = '2026-12-24';
+  const VER = '1.11.0', DATE = '2026-12-24';
   const PER_ROUND = 15;
   const UNITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   /* 大考：把幾個單元的題庫合在一起隨機考（practice.html?exam=id）。sizes 是可以選的題數 */

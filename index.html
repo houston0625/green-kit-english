@@ -7,8 +7,8 @@
 <title>GreenKit English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=1.10.0">
-<link rel="stylesheet" href="assets/theme-art.css?v=1.10.0">
+<link rel="stylesheet" href="assets/app.css?v=1.11.0">
+<link rel="stylesheet" href="assets/theme-art.css?v=1.11.0">
 </head>
 <body>
 <header class="hero">
@@ -37,7 +37,7 @@
 
 <footer class="foot">非官方、粉絲自製教材・僅供學習使用<span id="ver"></span></footer>
 
-<script src="assets/app.js?v=1.10.0"></script>
+<script src="assets/app.js?v=1.11.0"></script>
 <script>
 (() => {
   const { $, esc, shuffle, CREW, ICON, pikImg } = GK;
@@ -47,7 +47,7 @@
   $('#exams').innerHTML = GK.EXAMS.map(x => `<section class="card exam-card">
       ${GK.artImg('magic', 'exam-art')}
       <div class="exam-text"><p class="kicker">${esc(x.scope)}</p><h2>${esc(x.title)}</h2>
-        <p>從 ${x.units.map(n => 'Unit ' + n).join('、')} 隨機出題：單字（聽寫、看中文寫英文）、課文聽寫填空、文法和閱讀。跟考試一樣每題只能答一次，寫完會算分數。</p>
+        <p>從 ${x.units.map(n => 'Unit ' + n).join('、')} 隨機出題。可以選<b>綜合</b>（三種都考），或只考<b>單字</b>、<b>課文聽寫填空</b>、<b>文法和閱讀</b>其中一種。跟考試一樣每題只能答一次，寫完會算分數。</p>
         <a class="btn primary big" href="practice.html?exam=${x.id}">${ICON.next}開始大考<small>${x.sizes.join(' 題／')} 題</small></a></div>
     </section>`).join('');
   const box = $('#units');

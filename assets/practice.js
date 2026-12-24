@@ -144,6 +144,15 @@
   });
 
   /* ---------- 大考 ---------- */
+  /* 四種考法：綜合（三大題都考）、只考單字、只考課文聽寫填空、只考文法和閱讀 */
+  const examCat = i => i.type === '寫單字' ? 0 : i.type === '填空' ? 1 : 2;
+  const KINDS = [
+    { k: 'all', name: '綜合', sub: '三大題都考', info: '會考三大題：<b>一、單字</b>（英文聽寫、看中文寫英文）　<b>二、課文聽寫填空</b>　<b>三、文法和閱讀</b>' },
+    { k: 0, name: '單字', sub: '聽寫、看中文寫英文', info: '只考<b>單字</b>：一半是英文聽寫（聽英文拼出來），一半是看中文寫英文。' },
+    { k: 1, name: '課文聽寫填空', sub: '聽句子，打出空格', info: '只考<b>課文聽寫填空</b>：念完整的課文句子，把空格的單字打出來。' },
+    { k: 2, name: '文法和閱讀', sub: '選擇、排字卡、對或錯', info: '只考<b>文法和閱讀</b>：選擇題、挑正確的句子、排字卡、對或錯。' }
+  ];
+  const examPool = kind => unit.sections.flatMap(x => x.items).filter(i => kind === 'all' || examCat(i) === kind);
   function examStart(u) {
     document.body.classList.add('theme-art');
     BADGE = ['#C9A24B', '#2D4A86', '#7B6BB5', '#5E9BD8'];
@@ -151,34 +160,49 @@
     document.title = `${EXAM.title}｜GreenKit English`;
     $('#unitName').textContent = EXAM.scope;
     $('#modeName').textContent = EXAM.title;
-    const total = u.sections.reduce((n, x) => n + x.items.length, 0);
+    let kind = 'all';
     main.innerHTML = `<section class="card start art-start">
       <div class="art-frame">${GK.artImg('magic')}</div>
       <div class="art-text"><p class="kicker">${esc(EXAM.scope)}</p><h1>${esc(EXAM.title)}</h1>
-        <p class="sub">從 ${EXAM.units.map(n => 'Unit ' + n).join('、')} 的題庫（共 ${total} 題）隨機出題，每次都不一樣。<br>
-        會考三大題：<b>一、單字</b>（英文聽寫、看中文寫英文）　<b>二、課文聽寫填空</b>　<b>三、文法和閱讀</b><br>
-        <b>跟考試一樣：每題只能回答一次，答錯不會有提示。</b>全部寫完會算分數，還可以把錯的題目再練一次。<br>
-        <b>請把聲音打開。</b></p>
-        <p class="pick-title">選題數：</p>
-        <div class="pick">${EXAM.sizes.map((n, i) => `<button class="btn ${i ? 'sun' : 'primary'} big" data-n="${n}">${n} 題<small>${i ? '大考' : '小考'}</small></button>`).join('')}</div></div>
+        <p class="sub">從 ${EXAM.units.map(n => 'Unit ' + n).join('、')} 的題庫隨機出題，每次都不一樣。<br>
+        <b>跟考試一樣：每題只能回答一次，答錯不會有提示。</b>全部寫完會算分數，還可以把錯的題目再練一次。<b>請把聲音打開。</b></p>
+        <p class="pick-title">① 選要考什麼：</p>
+        <div class="kinds" id="kinds">${KINDS.map(x => `<button class="kind" data-k="${x.k}" aria-pressed="${x.k === kind}"><b>${x.name}</b><small>${x.sub}・${examPool(x.k).length} 題</small></button>`).join('')}</div>
+        <p class="kind-info" id="kindInfo"></p>
+        <p class="pick-title">② 選題數，開始考試：</p>
+        <div class="pick" id="sizes"></div></div>
     </section>`;
-    main.querySelector('.pick').onclick = e => {
+    /* 題數：題庫夠才有 40 題；不夠就改成「全部 N 題」 */
+    function renderSizes() {
+      const total = examPool(kind).length, info = KINDS.find(x => x.k === kind);
+      const ns = [...new Set(EXAM.sizes.map(n => Math.min(n, total)))];
+      $('#kindInfo').innerHTML = info.info;
+      $('#sizes').innerHTML = ns.map((n, i) => `<button class="btn ${i ? 'sun' : 'primary'} big" data-n="${n}">${ICON.next}${n === total ? '全部 ' : ''}${n} 題<small>${i ? '大考' : '小考'}</small></button>`).join('');
+    }
+    renderSizes();
+    $('#kinds').onclick = e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      kind = b.dataset.k === 'all' ? 'all' : +b.dataset.k;
+      $('#kinds').querySelectorAll('.kind').forEach(x => x.setAttribute('aria-pressed', x === b));
+      renderSizes();
+    };
+    $('#sizes').onclick = e => {
       const b = e.target.closest('[data-n]'); if (!b) return;
       if (!GK.soundOn) { GK.setSound(true); renderSound(); }
-      GK.unlockSpeech(); startExam(+b.dataset.n);
+      GK.unlockSpeech(); startExam(+b.dataset.n, kind);
     };
   }
-  /* 每個單元的「單字、課文聽寫、文法閱讀」各是一堆，輪流抽，抽出來的題目照三大題排好 */
-  const examCat = i => i.type === '寫單字' ? 0 : i.type === '填空' ? 1 : 2;
-  function startExam(n) {
-    exam = true; redo = false; lastStart = () => startExam(n);
-    const all = unit.sections.flatMap(x => x.items), pools = [];
+  /* 每個單元的「單字、課文聽寫、文法閱讀」各是一堆，輪流抽（只考一種時就只有那一種的堆），抽出來的題目照三大題、單元排好 */
+  function startExam(n, kind = 'all') {
+    exam = true; redo = false; lastStart = () => startExam(n, kind);
+    const all = examPool(kind), pools = [];
     EXAM.units.forEach(u => [0, 1, 2].forEach(c => { const pl = shuffle(all.filter(i => i.unitNo === u && examCat(i) === c)); if (pl.length) pools.push(pl); }));
     const out = [];
     while (out.length < n && pools.some(pl => pl.length)) {
       for (const pl of shuffle(pools)) { if (out.length >= n) break; if (pl.length) out.push(pl.pop()); }
     }
     out.forEach(i => { i.dict = i.type === '寫單字' && Math.random() < .5; });   /* 單字一半聽寫、一半看中文 */
+    $('#modeName').textContent = EXAM.title + (kind === 'all' ? '' : '｜' + KINDS.find(x => x.k === kind).name);
     begin(shuffle(out).sort((a, b) => examCat(a) - examCat(b) || a.unitNo - b.unitNo));
   }
   /* 大考後：把答錯的題目用一般練習的方式（有提示、可以改）再練 */
@@ -554,7 +578,7 @@
       <div class="nav center">
         ${exam && wrong.length ? `<button class="btn sun big" id="redoBtn">${ICON.book}把錯的 ${wrong.length} 題再練一次</button>` : ''}
         <button class="btn primary big" id="againBtn">${ICON.again}${exam ? '再考一次（換新題目）' : redo ? '這些題目再練一次' : allMode ? '全部題目再練一次' : '再練一次（換新題目）'}</button>
-        ${redo ? `<a class="btn sun" href="practice.html?exam=${EXAM.id}">回到大考</a>` : ''}
+        ${EXAM ? `<a class="btn${redo ? ' sun' : ''}" href="practice.html?exam=${EXAM.id}">${redo ? '回到大考' : '換一種考法'}</a>` : ''}
         ${!EXAM && unit.allowAll ? `<button class="btn sun" id="swapBtn">${allMode ? `改練隨機 ${Math.min(unit.perRound, total)} 題` : `改練全部 ${total} 題`}</button>` : ''}
         ${EXAM ? '' : themed ? otherLinks() : hasOther ? `<a class="btn" href="practice.html?u=${U}&m=${other}">${LISTEN_MODE ? '去句型練習' : '去聽力練習'}</a>` : ''}
         <a class="btn" href="index.html">${ICON.home}回首頁</a>
